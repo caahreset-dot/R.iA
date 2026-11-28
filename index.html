@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -23,7 +22,6 @@
       --bg: #212121;
       --side: #171717;
       --card: #2f2f2f;
-      --hover: #3a3a3a;
       --border: rgba(255, 255, 255, 0.09);
       --text: #ececec;
       --muted: #9ca3af;
@@ -43,9 +41,7 @@
       overflow: hidden;
     }
 
-    body { display: flex; position: relative; }
-
-    /* SIDEBAR LIMPA */
+    /* MENU LATERAL FIXO (NUNCA ESPREME A TELA) */
     .sidebar-backdrop {
       display: none; position: fixed; inset: 0;
       background: rgba(0, 0, 0, 0.6); z-index: 35;
@@ -53,12 +49,14 @@
     .sidebar-backdrop.open { display: block; }
 
     aside.sidebar {
-      width: 276px; background: var(--side);
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: 280px; background: var(--side);
       border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; flex-shrink: 0;
-      z-index: 40; transition: transform 0.22s ease, width 0.22s ease;
+      display: flex; flex-direction: column;
+      z-index: 40; transition: transform 0.22s ease;
+      transform: translateX(0);
     }
-    aside.sidebar.collapsed { width: 0; overflow: hidden; border-right: none; }
+    aside.sidebar.collapsed { transform: translateX(-100%); }
 
     .side-group { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
     .side-btn {
@@ -95,12 +93,16 @@
     .toggle-row { display: flex; align-items: center; justify-content: space-between; color: var(--text); min-height: 28px; }
     .toggle-row input { width: 18px; height: 18px; accent-color: var(--green); }
 
-    /* WORKSPACE */
-    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100dvh; }
+    /* WORKSPACE SEMPRE 100% LARGURA */
+    .workspace {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
 
-    /* HEADER MINIMALISTA (3 ELEMENTOS) */
     header.topbar {
-      height: 52px; display: flex; align-items: center; justify-content: space-between;
+      width: 100%; height: 52px; display: flex; align-items: center; justify-content: space-between;
       padding: 0 10px; background: var(--bg); flex-shrink: 0;
     }
 
@@ -125,16 +127,19 @@
     .dot-ready { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: none; box-shadow: 0 0 8px var(--green); }
 
     /* CHAT */
-    #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    #chatView { flex: 1; width: 100%; display: flex; flex-direction: column; min-height: 0; }
 
     .chat-scroll {
-      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 16px 14px; display: flex; flex-direction: column; align-items: center;
+      flex: 1; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 14px;
     }
-    .chat-container { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 18px; flex: 1; }
+    .chat-container {
+      width: 100%; max-width: 720px; margin: 0 auto; min-height: 100%;
+      display: flex; flex-direction: column; gap: 18px;
+    }
 
-    .welcome-box { margin: auto 0; text-align: center; padding: 12px 4px; }
-    .welcome-box h1 { font-size: 25px; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .welcome-box { margin: auto 0; text-align: center; padding: 12px 4px; width: 100%; }
+    .welcome-box h1 { font-size: 24px; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.02em; }
     .welcome-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
 
     .key-cta {
@@ -144,7 +149,7 @@
       cursor: pointer; margin-bottom: 18px;
     }
 
-    .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .prompt-card {
       background: transparent; border: 1px solid var(--border);
       border-radius: 16px; padding: 13px 14px; text-align: left;
@@ -190,9 +195,9 @@
       padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; min-height: 40px; white-space: nowrap;
     }
 
-    /* COMPOSER CHATGPT LIMPO */
+    /* COMPOSER CHATGPT */
     .composer-wrap {
-      padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
+      width: 100%; padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: center; background: var(--bg);
     }
     .composer-box {
@@ -209,14 +214,14 @@
     }
     .attached-pill img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; }
 
-    .composer-line { display: flex; align-items: flex-end; gap: 6px; }
+    .composer-line { display: flex; align-items: flex-end; gap: 6px; width: 100%; }
     .plus-circle {
       width: 36px; height: 36px; border-radius: 50%; border: none;
       background: rgba(255,255,255,0.09); color: #fff; font-size: 22px;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .composer-box textarea {
-      flex: 1; background: transparent; border: none; color: #fff;
+      flex: 1; min-width: 0; background: transparent; border: none; color: #fff;
       font-family: inherit; font-size: 16px; resize: none; outline: none;
       min-height: 36px; max-height: 130px; line-height: 1.4; padding: 7px 4px;
     }
@@ -231,21 +236,15 @@
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    /* PRÉVIA ULTRA LIMPA */
-    #previewView { flex: 1; display: none; flex-direction: column; min-height: 0; background: #000; position: relative; }
-
-    .preview-bar {
-      height: 46px; background: var(--side); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
-    }
+    /* PRÉVIA */
+    #previewView { flex: 1; width: 100%; display: none; flex-direction: column; min-height: 0; background: #000; position: relative; }
+    .preview-bar { height: 46px; background: var(--side); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
     .pill-tool {
       background: transparent; border: 1px solid var(--border); color: var(--text);
       border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px; min-height: 34px; white-space: nowrap;
     }
     .pill-tool.warn { background: rgba(245,158,11,0.18); border-color: var(--amber); color: #fcd34d; }
-    .pill-tool.rec { background: var(--red); border-color: var(--red); color: #fff; animation: pulse 1s infinite; }
-
     .preview-stage { flex: 1; position: relative; min-height: 0; }
     iframe#previewFrame { width: 100%; height: 100%; border: none; display: block; background: #000; }
     .empty-stage {
@@ -254,7 +253,7 @@
       text-align: center; padding: 24px; gap: 12px;
     }
 
-    /* BOTTOM SHEETS (MENUS + E ⋯ LIMPÍSSIMOS) */
+    /* BOTTOM SHEETS */
     .sheet-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       z-index: 65; align-items: flex-end; justify-content: center;
@@ -264,8 +263,7 @@
       width: 100%; max-width: 520px; background: var(--side);
       border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
       padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; gap: 4px;
-      max-height: 82dvh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; max-height: 82dvh; overflow-y: auto;
     }
     .sheet-handle { width: 40px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 99px; margin: 0 auto 10px; }
     .sheet-title { font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px 10px 6px; }
@@ -292,7 +290,7 @@
     .drawer-body select { background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 14px; }
     pre#codeView { flex: 1; overflow: auto; padding: 14px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #a5f3fc; }
 
-    /* MODO LIGAÇÃO DE VOZ */
+    /* VOZ */
     #voiceCallOverlay {
       display: none; position: fixed; inset: 0; z-index: 80;
       background: radial-gradient(circle at center, #1b2838 0%, #0d0d0d 75%);
@@ -356,16 +354,13 @@
     .map-box canvas { width: 100%; aspect-ratio: 1; border-radius: 6px; display: block; background: #000; }
     #pbr3dCanvas { width: 100%; height: 220px; border-radius: 10px; border: 1px solid var(--border); background: #0a0d14; display: block; }
 
-    @media (max-width: 820px) {
-      aside.sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 276px; transform: translateX(0); }
-      aside.sidebar.collapsed { transform: translateX(-100%); width: 276px; }
+    @media (max-width: 640px) {
       .prompt-grid { grid-template-columns: 1fr; }
       .studio-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <!-- MOTOR 3D v7 (INCLUI MP4 PARA IPHONE + CONTROLES CONSOLE + PREFABS) -->
   <script id="engineTemplate" type="text/plain">
   (function() {
     const origGetCtx = HTMLCanvasElement.prototype.getContext;
@@ -375,17 +370,14 @@
       }
       return origGetCtx.call(this, type, attrs);
     };
-
     window.addEventListener('error', function(e) {
       try { window.parent.postMessage({ type: 'STUDIO_GAME_ERROR', msg: e.message + ' (linha ' + e.lineno + ')' }, '*'); } catch(_) {}
     });
     window.addEventListener('unhandledrejection', function(e) {
       try { window.parent.postMessage({ type: 'STUDIO_GAME_ERROR', msg: String(e.reason) }, '*'); } catch(_) {}
     });
-
     setTimeout(function() {
-      const c = document.querySelector('canvas');
-      if (!c) return;
+      const c = document.querySelector('canvas'); if (!c) return;
       try {
         const tmp = document.createElement('canvas'); tmp.width = 320; tmp.height = 200;
         tmp.getContext('2d').drawImage(c, 0, 0, 320, 200);
@@ -555,16 +547,13 @@
 
     window.addEventListener('message', function(e) {
       if (!e.data) return;
-      if (e.data.type === 'STUDIO_UPDATE_CONFIG') {
-        Object.assign(cfg, e.data.config || {}); window.STUDIO_ENGINE.applySettings();
-      } else if (e.data.type === 'STUDIO_TAKE_SCREENSHOT') {
-        const canvas = document.querySelector('canvas'); if (!canvas) return;
-        try { window.parent.postMessage({ type: 'STUDIO_SCREENSHOT_READY', dataUrl: canvas.toDataURL('image/png') }, '*'); } catch(_) {}
-      } else if (e.data.type === 'STUDIO_TOGGLE_RECORD') {
-        const canvas = document.querySelector('canvas'); if (!canvas) return;
+      if (e.data.type === 'STUDIO_UPDATE_CONFIG') { Object.assign(cfg, e.data.config || {}); window.STUDIO_ENGINE.applySettings(); }
+      else if (e.data.type === 'STUDIO_TAKE_SCREENSHOT') { const c = document.querySelector('canvas'); if (!c) return; try { window.parent.postMessage({ type: 'STUDIO_SCREENSHOT_READY', dataUrl: c.toDataURL('image/png') }, '*'); } catch(_) {} }
+      else if (e.data.type === 'STUDIO_TOGGLE_RECORD') {
+        const c = document.querySelector('canvas'); if (!c) return;
         if (!recorder) {
           try {
-            const stream = canvas.captureStream(30); recChunks = [];
+            const stream = c.captureStream(30); recChunks = [];
             let mime = '';
             if (typeof MediaRecorder !== 'undefined') {
               if (MediaRecorder.isTypeSupported('video/mp4')) mime = 'video/mp4';
@@ -581,9 +570,7 @@
             };
             recorder.start(); window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: true }, '*');
           } catch(err) { window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: false }, '*'); }
-        } else {
-          recorder.stop(); window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: false }, '*');
-        }
+        } else { recorder.stop(); window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: false }, '*'); }
       }
     });
   })();
@@ -594,7 +581,6 @@
   <input type="file" id="codeFileInput" accept=".html,.htm,.txt,.js,.css,.json" style="display:none;" />
   <input type="file" id="backupInput" accept=".json" style="display:none;" />
 
-  <!-- MENU LATERAL ORGANIZADO -->
   <aside class="sidebar collapsed" id="sidebar">
     <div class="side-group">
       <button class="side-btn accent" id="newChatBtn">✏️ Novo jogo ou conversa</button>
@@ -602,10 +588,8 @@
       <button class="side-btn" id="openKeyFromSideBtn">🔑 Chaves IA Grátis</button>
       <button class="side-btn" id="openInstallFromSideBtn">📲 Instalar & Backup</button>
     </div>
-
     <div class="history-label">Histórico</div>
     <div class="history-list" id="historyList"></div>
-
     <div class="side-footer">
       <select id="modelSelect">
         <option value="auto">⚡ IA Automática (Melhor disponível)</option>
@@ -614,41 +598,25 @@
         <option value="openrouter/free">OpenRouter Free Auto</option>
         <option value="qwen/qwen3.8-27b">Groq Qwen 3.8 27B</option>
       </select>
-      <label class="toggle-row">
-        <span>🧠 Auto-corrigir erros sozinho</span>
-        <input type="checkbox" id="autoHealToggle" checked />
-      </label>
-      <label class="toggle-row">
-        <span>🔊 Responder falando</span>
-        <input type="checkbox" id="ttsToggle" checked />
-      </label>
-      <label class="toggle-row">
-        <span>🎮 Abrir jogo ao finalizar</span>
-        <input type="checkbox" id="autoOpenToggle" checked />
-      </label>
+      <label class="toggle-row"><span>🧠 Auto-corrigir erros</span><input type="checkbox" id="autoHealToggle" checked /></label>
+      <label class="toggle-row"><span>🔊 Responder falando</span><input type="checkbox" id="ttsToggle" checked /></label>
+      <label class="toggle-row"><span>🎮 Abrir jogo ao finalizar</span><input type="checkbox" id="autoOpenToggle" checked /></label>
     </div>
   </aside>
 
-  <!-- ÁREA PRINCIPAL -->
   <div class="workspace">
     <header class="topbar">
       <button class="icon-btn" id="toggleSidebarBtn" title="Menu">☰</button>
-
       <div class="main-tabs">
         <button class="main-tab active" id="tabChat">💬 Chat</button>
-        <button class="main-tab" id="tabPreview">
-          🎮 Jogar
-          <span class="dot-ready" id="previewDot"></span>
-        </button>
+        <button class="main-tab" id="tabPreview">🎮 Jogar<span class="dot-ready" id="previewDot"></span></button>
       </div>
-
       <div style="display:flex; align-items:center;">
         <button class="icon-btn voice-on" id="quickVoiceBtn" title="Voz">🔊</button>
         <button class="icon-btn" id="topNewBtn" title="Novo papo">✏️</button>
       </div>
     </header>
 
-    <!-- ABA 1: CHAT ESTILO CHATGPT -->
     <section id="chatView">
       <div class="chat-scroll" id="chatScroll">
         <div class="chat-container" id="chatContainer">
@@ -657,22 +625,10 @@
             <p>Peça qualquer jogo 3D ou site, envie um desenho pelo <b>+</b> ou converse por voz comigo.</p>
             <button class="key-cta" id="welcomeKeyBtn">🔑 Conectar chave grátis da IA</button>
             <div class="prompt-grid">
-              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D realista de corrida na cidade com chuva, carro detalhado, giroscópio e música')">
-                🏎️ Corrida 3D na Chuva
-                <small>Joystick, giroscópio e música</small>
-              </button>
-              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D de aventura em uma ilha ao pôr do sol com personagem articulado e ondas')">
-                🏝️ Aventura 3D na Ilha
-                <small>Câmera 360° arrastando o dedo</small>
-              </button>
-              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D de avião caça com tiros, meteoros e explosões')">
-                ✈️ Combate Aéreo 3D
-                <small>Explosões de partículas reais</small>
-              </button>
-              <button class="prompt-card" onclick="usePrompt('Crie um site gamer moderno e responsivo com animações')">
-                🌐 Site Gamer Completo
-                <small>Pronto para publicar grátis</small>
-              </button>
+              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D realista de corrida na cidade com chuva, carro detalhado, giroscópio e música')">🏎️ Corrida 3D na Chuva<small>Joystick, giroscópio e música</small></button>
+              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D de aventura em uma ilha ao pôr do sol com personagem articulado e ondas')">🏝️ Aventura 3D na Ilha<small>Câmera 360° arrastando o dedo</small></button>
+              <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D de avião caça com tiros, meteoros e explosões')">✈️ Combate Aéreo 3D<small>Explosões de partículas reais</small></button>
+              <button class="prompt-card" onclick="usePrompt('Crie um site gamer moderno e responsivo com animações')">🌐 Site Gamer Completo<small>Pronto para publicar grátis</small></button>
             </div>
           </div>
         </div>
@@ -681,34 +637,21 @@
       <div class="composer-wrap">
         <div class="composer-box">
           <div class="attached-row" id="attachedRow">
-            <div class="attached-pill" id="attachedVisionPill" style="display:none;">
-              <img id="attachedVisionThumb" alt="" />
-              <span>👁️ Imagem</span>
-              <button id="detachVisionBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
-            </div>
-            <div class="attached-pill" id="attachedTexPill" style="display:none;">
-              <img id="attachedThumb" alt="" />
-              <span id="attachedLabel">🎨 Textura</span>
-              <button id="detachTexBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
-            </div>
-            <div class="attached-pill" id="attachedFilePill" style="display:none;">
-              <span id="attachedFileName">📄 arquivo</span>
-              <button id="detachFileBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button>
-            </div>
+            <div class="attached-pill" id="attachedVisionPill" style="display:none;"><img id="attachedVisionThumb" alt="" /><span>👁️ Imagem</span><button id="detachVisionBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button></div>
+            <div class="attached-pill" id="attachedTexPill" style="display:none;"><img id="attachedThumb" alt="" /><span id="attachedLabel">🎨 Textura</span><button id="detachTexBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button></div>
+            <div class="attached-pill" id="attachedFilePill" style="display:none;"><span id="attachedFileName">📄 arquivo</span><button id="detachFileBtn" style="background:none;border:none;color:#fff;cursor:pointer;">✕</button></div>
           </div>
-
           <div class="composer-line">
             <button class="plus-circle" id="plusBtn" type="button">+</button>
             <textarea id="promptInput" rows="1" placeholder="Peça um jogo 3D ou converse..."></textarea>
             <button class="round-btn mic-btn" id="micBtn" type="button" title="Ditar">🎙️</button>
-            <button class="round-btn call-btn" id="openCallBtn" type="button" title="Conversar ao vivo">📞</button>
+            <button class="round-btn call-btn" id="openCallBtn" type="button" title="Voz ao vivo">📞</button>
             <button class="round-btn send-btn" id="sendBtn" type="button" title="Enviar">↑</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: PRÉVIA ULTRA LIMPA -->
     <section id="previewView">
       <div class="preview-bar">
         <div class="row">
@@ -725,43 +668,27 @@
       <div class="preview-stage">
         <div class="empty-stage" id="emptyStage">
           <h2 style="font-size:19px;">Nenhum jogo carregado</h2>
-          <p style="color:var(--muted); font-size:14px; max-width:300px;">Peça um jogo no <b>💬 Chat</b> ou abra um no seu <b>🕹️ Arcade</b>.</p>
+          <p style="color:var(--muted); font-size:14px; max-width:300px;">Peça um jogo no <b>💬 Chat</b> ou abra um no <b>🕹️ Arcade</b>.</p>
           <button class="play-pill" onclick="switchMainTab('chat')">Ir para o Chat</button>
         </div>
-
         <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-pointer-lock allow-forms"></iframe>
-
         <div class="side-drawer" id="tweaksDrawer">
           <div class="drawer-head"><span>🎛️ Ajustes Ao Vivo</span><button class="pill-tool" id="closeTweaksBtn">Fechar</button></div>
           <div class="drawer-body">
-            <label>Qualidade Gráfica:
-              <select id="cfgQuality">
-                <option value="high">Ultra (Alta nitidez)</option>
-                <option value="medium">Média (Equilibrada)</option>
-                <option value="low">Leve (Mais FPS no celular)</option>
-              </select>
-            </label>
-            <label>Velocidade do Jogo: <b id="cfgSpeedVal">1.0x</b>
-              <input type="range" id="cfgSpeed" min="0.4" max="2.2" step="0.1" value="1.0" />
-            </label>
-            <label>Brilho / Exposição: <b id="cfgExpVal">1.15</b>
-              <input type="range" id="cfgExposure" min="0.6" max="2.0" step="0.05" value="1.15" />
-            </label>
-            <label class="toggle-row" style="flex-direction:row;">
-              <span>📊 Mostrar FPS</span><input type="checkbox" id="cfgFps" />
-            </label>
+            <label>Qualidade:<select id="cfgQuality"><option value="high">Ultra</option><option value="medium">Média</option><option value="low">Leve</option></select></label>
+            <label>Velocidade: <b id="cfgSpeedVal">1.0x</b><input type="range" id="cfgSpeed" min="0.4" max="2.2" step="0.1" value="1.0" /></label>
+            <label>Brilho: <b id="cfgExpVal">1.15</b><input type="range" id="cfgExposure" min="0.6" max="2.0" step="0.05" value="1.15" /></label>
+            <label class="toggle-row" style="flex-direction:row;"><span>📊 Mostrar FPS</span><input type="checkbox" id="cfgFps" /></label>
           </div>
         </div>
-
         <div class="side-drawer wide" id="codeDrawer">
-          <div class="drawer-head"><span>💻 Código do Projeto</span><button class="pill-tool" id="closeCodeBtn">Fechar</button></div>
+          <div class="drawer-head"><span>💻 Código</span><button class="pill-tool" id="closeCodeBtn">Fechar</button></div>
           <pre id="codeView"></pre>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- BOTTOM SHEET DO BOTÃO + -->
   <div class="sheet-backdrop" id="plusSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
@@ -772,24 +699,23 @@
       <button class="sheet-item" id="menuFileBtn">📄 Enviar arquivo (.html, .txt, .js)</button>
       <div id="sheetEvolveWrap" style="display:none;">
         <div class="sheet-sep"></div>
-        <div class="sheet-title">Evoluir Jogo Atual em 1 Toque</div>
+        <div class="sheet-title">Evoluir Jogo Atual</div>
         <button class="sheet-item" onclick="quickEvolveSheet('Adicione inimigos inteligentes que perseguem o jogador')">👾 Adicionar inimigos</button>
         <button class="sheet-item" onclick="quickEvolveSheet('Adicione um chefão gigante com barra de vida')">👹 Adicionar chefão</button>
         <button class="sheet-item" onclick="quickEvolveSheet('Adicione fases progressivas, moedas e recorde salvo')">🏆 Adicionar fases e recorde</button>
-        <button class="sheet-item" onclick="quickEvolveSheet('Melhore os gráficos 3D colocando clima com chuva e pôr do sol')">🌧️ Melhorar gráficos e clima 3D</button>
+        <button class="sheet-item" onclick="quickEvolveSheet('Melhore os gráficos 3D colocando clima com chuva e pôr do sol')">🌧️ Melhorar gráficos e clima</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM SHEET DO BOTÃO ⋯ MAIS NA PRÉVIA -->
   <div class="sheet-backdrop" id="moreSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
       <div class="sheet-title">Opções do Jogo</div>
       <button class="sheet-item" id="screenshotBtn">📸 Tirar Print do Jogo</button>
       <button class="sheet-item" id="recordBtn">🎥 Gravar Vídeo (Gameplay)</button>
-      <button class="sheet-item" id="tweaksBtn">🎛️ Ajustes Ao Vivo (Velocidade / Brilho / FPS)</button>
-      <button class="sheet-item" id="landscapeBtn">📱 Virar Tela (Modo Paisagem)</button>
+      <button class="sheet-item" id="tweaksBtn">🎛️ Ajustes Ao Vivo</button>
+      <button class="sheet-item" id="landscapeBtn">📱 Virar Tela (Paisagem)</button>
       <button class="sheet-item" id="toggleCodeBtn">💻 Ver Código HTML</button>
       <div class="sheet-sep"></div>
       <button class="sheet-item" id="shareGameBtn">📤 Enviar Jogo (WhatsApp / Arquivos)</button>
@@ -797,21 +723,14 @@
     </div>
   </div>
 
-  <!-- MODAL LOUSA -->
   <div class="modal-backdrop" id="drawModal">
     <div class="modal-card">
-      <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:16px;">✏️ Desenhe com o dedo</strong>
-        <button class="pill-tool" id="closeDrawBtn">✕</button>
-      </div>
+      <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">✏️ Desenhe com o dedo</strong><button class="pill-tool" id="closeDrawBtn">✕</button></div>
       <canvas id="drawCanvas" width="512" height="512"></canvas>
       <div class="color-row" id="colorSwatches">
-        <button class="swatch active" data-col="#ffffff" style="background:#ffffff;"></button>
-        <button class="swatch" data-col="#10a37f" style="background:#10a37f;"></button>
-        <button class="swatch" data-col="#38bdf8" style="background:#38bdf8;"></button>
-        <button class="swatch" data-col="#ef4444" style="background:#ef4444;"></button>
-        <button class="swatch" data-col="#facc15" style="background:#facc15;"></button>
-        <button class="swatch" data-col="#0f172a" style="background:#0f172a;border-color:#555;"></button>
+        <button class="swatch active" data-col="#ffffff" style="background:#ffffff;"></button><button class="swatch" data-col="#10a37f" style="background:#10a37f;"></button>
+        <button class="swatch" data-col="#38bdf8" style="background:#38bdf8;"></button><button class="swatch" data-col="#ef4444" style="background:#ef4444;"></button>
+        <button class="swatch" data-col="#facc15" style="background:#facc15;"></button><button class="swatch" data-col="#0f172a" style="background:#0f172a;border-color:#555;"></button>
       </div>
       <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);">
         <label>Traço: <input type="range" id="brushSize" min="3" max="26" value="9" /></label>
@@ -822,10 +741,9 @@
     </div>
   </div>
 
-  <!-- MODAL ESCOLHA DA FOTO -->
   <div class="modal-backdrop" id="photoChoiceModal">
     <div class="modal-card">
-      <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">📷 Como usar esta imagem?</strong><button class="pill-tool" id="closePhotoChoiceBtn">✕</button></div>
+      <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">📷 Como usar?</strong><button class="pill-tool" id="closePhotoChoiceBtn">✕</button></div>
       <img id="choicePhotoPreview" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;background:#000;" alt="" />
       <button class="play-pill" id="choiceVisionBtn" style="width:100%;">👁️ Mostrar para a IA (desenho / print)</button>
       <button class="pill-tool" id="choiceTextureBtn" style="width:100%;justify-content:center;">🎨 Usar como Textura 3D</button>
@@ -833,36 +751,23 @@
     </div>
   </div>
 
-  <!-- MODAL ARCADE -->
   <div class="modal-backdrop" id="arcadeModal">
     <div class="modal-card wide">
-      <div class="row" style="justify-content:space-between;">
-        <div><strong style="font-size:16px;">🕹️ Meu Arcade Pessoal</strong><div style="font-size:12px;color:var(--muted);">Toque em Jogar para abrir direto.</div></div>
-        <button class="pill-tool" id="closeArcadeBtn">✕</button>
-      </div>
+      <div class="row" style="justify-content:space-between;"><div><strong style="font-size:16px;">🕹️ Meu Arcade</strong><div style="font-size:12px;color:var(--muted);">Toque em Jogar.</div></div><button class="pill-tool" id="closeArcadeBtn">✕</button></div>
       <div class="arcade-grid" id="arcadeGrid"></div>
     </div>
   </div>
 
-  <!-- LIGAÇÃO DE VOZ -->
   <div id="voiceCallOverlay">
     <div style="font-size:14px;color:#94a3b8;font-weight:600;">📞 Conversa por Voz</div>
-    <div class="voice-orb-wrap">
-      <div class="voice-orb listening" id="voiceOrb"></div>
-      <div class="voice-status" id="voiceCallStatus">Estou ouvindo...</div>
-      <div class="voice-caption" id="voiceCallCaption">Fale naturalmente o que você quer criar ou conversar.</div>
-    </div>
-    <div class="voice-controls">
-      <button class="v-btn" id="callMuteBtn">🎤</button>
-      <button class="v-btn end" id="endCallBtn">✕</button>
-    </div>
+    <div class="voice-orb-wrap"><div class="voice-orb listening" id="voiceOrb"></div><div class="voice-status" id="voiceCallStatus">Estou ouvindo...</div><div class="voice-caption" id="voiceCallCaption">Fale naturalmente.</div></div>
+    <div class="voice-controls"><button class="v-btn" id="callMuteBtn">🎤</button><button class="v-btn end" id="endCallBtn">✕</button></div>
   </div>
 
-  <!-- MODAL CHAVES -->
   <div class="modal-backdrop" id="keyModal">
     <div class="modal-card">
       <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">🔑 Chaves Grátis da IA</strong><button class="pill-tool" id="closeKeyModalBtn">✕</button></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;">Salve sua chave gratuita do Google Gemini e, opcionalmente, chaves de Plano B (OpenRouter ou Groq).</p>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;">Cole sua chave grátis do Google Gemini e, se quiser, chaves extras de Plano B.</p>
       <div><label class="field-label">1. Google Gemini (aistudio.google.com)</label><input type="text" id="geminiKeyInput" class="modal-input" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" /></div>
       <div><label class="field-label">2. Plano B: OpenRouter (openrouter.ai)</label><input type="text" id="openrouterKeyInput" class="modal-input" placeholder="Opcional: sk-or-v1-..." autocomplete="off" spellcheck="false" /></div>
       <div><label class="field-label">3. Plano B: Groq (console.groq.com)</label><input type="text" id="groqKeyInput" class="modal-input" placeholder="Opcional: gsk_..." autocomplete="off" spellcheck="false" /></div>
@@ -872,53 +777,27 @@
     </div>
   </div>
 
-  <!-- MODAL INSTALAR & BACKUP -->
   <div class="modal-backdrop" id="installModal">
     <div class="modal-card">
       <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">📲 Instalar & Backup</strong><button class="pill-tool" id="closeInstallBtn">✕</button></div>
-      <button class="play-pill" id="nativeInstallBtn" style="display:none;width:100%;">📲 Instalar Aplicativo Agora</button>
-      <div class="status-box">
-        <b>Instalar no celular:</b><br>
-        • <b>iPhone (Safari):</b> Compartilhar → <b>"Adicionar à Tela de Início"</b>.<br>
-        • <b>Android (Chrome):</b> Menu <b>⋮</b> → <b>"Instalar aplicativo"</b>.
-      </div>
-      <div class="row">
-        <button class="pill-tool" id="exportBackupBtn" style="flex:1;justify-content:center;">💾 Salvar Backup (.json)</button>
-        <button class="pill-tool" id="importBackupBtn" style="flex:1;justify-content:center;">📂 Restaurar Backup</button>
-      </div>
+      <button class="play-pill" id="nativeInstallBtn" style="display:none;width:100%;">📲 Instalar Agora</button>
+      <div class="status-box"><b>Instalar:</b><br>• <b>iPhone (Safari):</b> Compartilhar → <b>"Adicionar à Tela de Início"</b>.<br>• <b>Android (Chrome):</b> Menu <b>⋮</b> → <b>"Instalar aplicativo"</b>.</div>
+      <div class="row"><button class="pill-tool" id="exportBackupBtn" style="flex:1;justify-content:center;">💾 Salvar Backup</button><button class="pill-tool" id="importBackupBtn" style="flex:1;justify-content:center;">📂 Restaurar</button></div>
     </div>
   </div>
 
-  <!-- MODAL TEXTURAS PBR -->
   <div class="modal-backdrop" id="studioModal">
     <div class="modal-card wide">
-      <div class="row" style="justify-content:space-between;">
-        <div><strong style="font-size:15px;">🎨 Criador de Texturas PBR 3D</strong><div id="studioStatus" style="font-size:12px;color:var(--muted);">Gere texturas com relevo 3D.</div></div>
-        <button class="pill-tool" id="closeStudioBtn">✕</button>
-      </div>
+      <div class="row" style="justify-content:space-between;"><div><strong style="font-size:15px;">🎨 Criador de Texturas PBR 3D</strong><div id="studioStatus" style="font-size:12px;color:var(--muted);">Gere texturas com relevo 3D.</div></div><button class="pill-tool" id="closeStudioBtn">✕</button></div>
       <div class="studio-grid">
         <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="row"><input type="text" id="imgPrompt" class="modal-input" style="flex:1;padding:9px 12px;font-size:14px;" placeholder="Descreva uma textura (ex: stone brick)..." /><button class="play-pill" id="genAiImgBtn">✨ Gerar</button></div>
-          <div class="row">
-            <button class="pill-tool proc-btn" data-type="stone">🪨 Pedra</button><button class="pill-tool proc-btn" data-type="wood">🪵 Madeira</button>
-            <button class="pill-tool proc-btn" data-type="metal">⚙️ Metal</button><button class="pill-tool proc-btn" data-type="grass">🌿 Grama</button>
-            <button class="pill-tool proc-btn" data-type="lava">🌋 Lava</button><button class="pill-tool proc-btn" data-type="marble">🏛️ Mármore</button>
-          </div>
-          <div class="row" style="font-size:12px;color:var(--muted);">
-            <label>Relevo: <input type="range" id="normalStrength" min="0.5" max="6" step="0.1" value="2.5" /></label>
-            <label>Contraste: <input type="range" id="contrastStrength" min="0.6" max="2" step="0.05" value="1.15" /></label>
-          </div>
-          <div class="maps-grid">
-            <div class="map-box"><span>Albedo</span><canvas id="albedoCanvas" width="512" height="512"></canvas></div>
-            <div class="map-box"><span>Normal</span><canvas id="normalCanvas" width="512" height="512"></canvas></div>
-            <div class="map-box"><span>Roughness</span><canvas id="roughnessCanvas" width="512" height="512"></canvas></div>
-          </div>
+          <div class="row"><input type="text" id="imgPrompt" class="modal-input" style="flex:1;padding:9px 12px;font-size:14px;" placeholder="Descreva uma textura..." /><button class="play-pill" id="genAiImgBtn">✨ Gerar</button></div>
+          <div class="row"><button class="pill-tool proc-btn" data-type="stone">🪨 Pedra</button><button class="pill-tool proc-btn" data-type="wood">🪵 Madeira</button><button class="pill-tool proc-btn" data-type="metal">⚙️ Metal</button><button class="pill-tool proc-btn" data-type="grass">🌿 Grama</button><button class="pill-tool proc-btn" data-type="lava">🌋 Lava</button><button class="pill-tool proc-btn" data-type="marble">🏛️ Mármore</button></div>
+          <div class="row" style="font-size:12px;color:var(--muted);"><label>Relevo: <input type="range" id="normalStrength" min="0.5" max="6" step="0.1" value="2.5" /></label><label>Contraste: <input type="range" id="contrastStrength" min="0.6" max="2" step="0.05" value="1.15" /></label></div>
+          <div class="maps-grid"><div class="map-box"><span>Albedo</span><canvas id="albedoCanvas" width="512" height="512"></canvas></div><div class="map-box"><span>Normal</span><canvas id="normalCanvas" width="512" height="512"></canvas></div><div class="map-box"><span>Roughness</span><canvas id="roughnessCanvas" width="512" height="512"></canvas></div></div>
           <button class="play-pill" id="attachTexBtn" style="width:100%;">📌 Anexar Textura ao Jogo 3D</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <canvas id="pbr3dCanvas"></canvas>
-          <div class="row" style="justify-content:center;"><button class="pill-tool" id="shapeSphereBtn">⚪ Esfera</button><button class="pill-tool" id="shapeCubeBtn">🧊 Cubo</button></div>
-        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;"><canvas id="pbr3dCanvas"></canvas><div class="row" style="justify-content:center;"><button class="pill-tool" id="shapeSphereBtn">⚪ Esfera</button><button class="pill-tool" id="shapeCubeBtn">🧊 Cubo</button></div></div>
       </div>
     </div>
   </div>
@@ -940,15 +819,15 @@
 
     const SYSTEM_PROMPT = `Você é R.iA, uma Inteligência Artificial sênior extremamente inteligente, especialista em jogos 3D WebGL (Three.js), arquitetura web, áudio procedural e design para celular.
 
-REGRAS DE INTELIGÊNCIA:
-1. Se o usuário estiver conversando, tirando dúvidas ou pedindo ideias, responda em português do Brasil claro, inteligente e natural, SEM gerar código HTML desnecessário.
-2. Se o usuário enviar uma IMAGEM ou DESENHO, analise-o com precisão e transforme exatamente no jogo, site ou correção pedida.
+REGRAS:
+1. Se o usuário estiver conversando ou tirando dúvidas, responda em português natural SEM gerar código HTML desnecessário.
+2. Se o usuário enviar uma IMAGEM ou DESENHO, analise-o e crie exatamente o jogo, site ou correção pedida.
 3. Quando criar ou modificar um jogo ou site:
-   - Planeje mentalmente todas as regras, física, colisões justas, pontuação, vidas, feedback visual (partículas/flash) e controles de iPhone/Android antes de escrever.
+   - Planeje regras, física, colisões justas, pontuação, vidas e controles de iPhone/Android antes de escrever.
    - Escreva 1 a 3 frases curtas e naturais em português explicando o que fez.
    - Entregue TODO o código funcional e completo em um ÚNICO arquivo HTML dentro de \`\`\`html ... \`\`\`.
    - Ao modificar um jogo existente, preserve todas as mecânicas anteriores e aplique exatamente a melhoria pedida.
-4. COMPATIBILIDADE COM IPHONE & CELULAR (OBRIGATÓRIO):
+4. COMPATIBILIDADE MOBILE/iOS:
    - Use Three.js com este importmap no <head>:
      <script type="importmap">
      {
@@ -961,17 +840,15 @@ REGRAS DE INTELIGÊNCIA:
    - Renderer: antialias, PCFSoftShadowMap, ACESFilmicToneMapping, SRGBColorSpace, PMREMGenerator + RoomEnvironment.
    - Use window.STUDIO_ENGINE quando disponível: bindRenderer(renderer), config.speed, createJoystick(fn), createTouchLook((dx,dy)=>...), enableGyro(fn), vibrate(25), createHero, animateHero, createCar, createPlane, createTree, createBuilding, createWater, createExplosion, setWeather.
    - Se window.STUDIO_TEXTURES existir ({ albedo, normal, roughness }), carregue com THREE.TextureLoader().load(...) e aplique no cenário/objetos.
-   - Destrave AudioContext da Web Audio API no primeiro pointerdown/click do botão "Jogar" (com botão de mutar 🔇 no HUD). Proteja localStorage com try/catch.`;
+   - Destrave AudioContext no primeiro pointerdown/click do botão "Jogar" (com botão de mutar 🔇) e proteja localStorage com try/catch.`;
 
-    // REFS
     const sidebar = document.getElementById('sidebar'), sidebarBackdrop = document.getElementById('sidebarBackdrop');
     const historyList = document.getElementById('historyList'), modelEl = document.getElementById('modelSelect');
     const autoHealToggle = document.getElementById('autoHealToggle'), ttsToggle = document.getElementById('ttsToggle'), autoOpenToggle = document.getElementById('autoOpenToggle');
     const quickVoiceBtn = document.getElementById('quickVoiceBtn'), welcomeKeyBtn = document.getElementById('welcomeKeyBtn');
 
     const keyModal = document.getElementById('keyModal'), geminiKeyInput = document.getElementById('geminiKeyInput'), openrouterKeyInput = document.getElementById('openrouterKeyInput'), groqKeyInput = document.getElementById('groqKeyInput'), confirmKeyBtn = document.getElementById('confirmKeyBtn'), keyStatusMsg = document.getElementById('keyStatusMsg');
-    const arcadeModal = document.getElementById('arcadeModal'), arcadeGrid = document.getElementById('arcadeGrid');
-    const installModal = document.getElementById('installModal');
+    const arcadeModal = document.getElementById('arcadeModal'), arcadeGrid = document.getElementById('arcadeGrid'), installModal = document.getElementById('installModal');
 
     const tabChat = document.getElementById('tabChat'), tabPreview = document.getElementById('tabPreview'), previewDot = document.getElementById('previewDot');
     const chatView = document.getElementById('chatView'), previewView = document.getElementById('previewView');
@@ -994,7 +871,6 @@ REGRAS DE INTELIGÊNCIA:
     let attachedTextures = null, attachedVisionImage = null, attachedCodeFile = null;
     let isBusy = false, lastGameError = '', incompleteCodeBuffer = '', autoHealUsedForTurn = false, lastLoadTime = 0;
 
-    // ==================== CHAVES ====================
     function getKeys() {
       return {
         gemini: (localStorage.getItem('studio_gemini_key') || '').trim(),
@@ -1046,7 +922,6 @@ REGRAS DE INTELIGÊNCIA:
       refreshKeyBadge();
     };
 
-    // ==================== BACKUP & INSTALAÇÃO ====================
     const backupInput = document.getElementById('backupInput');
     document.getElementById('openInstallFromSideBtn').onclick = () => { closeSidebar(); installModal.classList.add('open'); };
     document.getElementById('closeInstallBtn').onclick = () => installModal.classList.remove('open');
@@ -1068,12 +943,10 @@ REGRAS DE INTELIGÊNCIA:
       backupInput.value = '';
     };
 
-    // ==================== NAVEGAÇÃO & BOTTOM SHEETS ====================
-    function openSidebar() { sidebar.classList.remove('collapsed'); if (window.innerWidth <= 820) sidebarBackdrop.classList.add('open'); }
+    function openSidebar() { sidebar.classList.remove('collapsed'); sidebarBackdrop.classList.add('open'); }
     function closeSidebar() { sidebar.classList.add('collapsed'); sidebarBackdrop.classList.remove('open'); }
     document.getElementById('toggleSidebarBtn').onclick = () => sidebar.classList.contains('collapsed') ? openSidebar() : closeSidebar();
     sidebarBackdrop.onclick = closeSidebar;
-    if (window.innerWidth > 820) sidebar.classList.remove('collapsed');
 
     window.switchMainTab = (tab) => {
       const isChat = tab === 'chat';
@@ -1084,7 +957,6 @@ REGRAS DE INTELIGÊNCIA:
     tabChat.onclick = () => switchMainTab('chat'); tabPreview.onclick = () => switchMainTab('preview');
     document.getElementById('backToChatBtn').onclick = () => switchMainTab('chat');
 
-    // Troca inteligente 📞 <-> ↑ igual ao ChatGPT
     function syncSendButton() {
       const hasText = promptInput.value.trim().length > 0;
       sendBtn.style.display = hasText ? 'inline-flex' : 'none';
@@ -1095,15 +967,10 @@ REGRAS DE INTELIGÊNCIA:
     promptInput.addEventListener('input', syncSendButton);
     window.usePrompt = (text) => { promptInput.value = text; syncSendButton(); promptInput.focus(); };
 
-    // Bottom sheets (+ e ⋯)
-    document.getElementById('plusBtn').onclick = () => {
-      sheetEvolveWrap.style.display = currentHtml ? 'block' : 'none';
-      plusSheet.classList.add('open');
-    };
+    document.getElementById('plusBtn').onclick = () => { sheetEvolveWrap.style.display = currentHtml ? 'block' : 'none'; plusSheet.classList.add('open'); };
     plusSheet.onclick = (e) => { if (e.target === plusSheet) plusSheet.classList.remove('open'); };
     document.getElementById('morePreviewBtn').onclick = () => moreSheet.classList.add('open');
     moreSheet.onclick = (e) => { if (e.target === moreSheet) moreSheet.classList.remove('open'); };
-
     window.quickEvolveSheet = (inst) => { plusSheet.classList.remove('open'); if (!isBusy) { promptInput.value = inst; sendMessage(false); } };
 
     const photoInput = document.getElementById('photoInput'), codeFileInput = document.getElementById('codeFileInput');
@@ -1130,63 +997,45 @@ REGRAS DE INTELIGÊNCIA:
     document.getElementById('detachFileBtn').onclick = () => { attachedCodeFile = null; attachedFilePill.style.display = 'none'; updateAttachedRow(); };
     document.getElementById('detachVisionBtn').onclick = () => { attachedVisionImage = null; attachedVisionPill.style.display = 'none'; updateAttachedRow(); };
 
-    // ==================== LOUSA DE DESENHO ====================
     const drawModal = document.getElementById('drawModal'), drawCanvas = document.getElementById('drawCanvas'), dCtx = drawCanvas.getContext('2d'), brushSizeEl = document.getElementById('brushSize');
     let drawColor = '#ffffff', isDrawing = false, drawStrokes = [];
     function resetDrawCanvas() { dCtx.fillStyle = '#0f172a'; dCtx.fillRect(0, 0, 512, 512); }
     resetDrawCanvas();
     document.getElementById('closeDrawBtn').onclick = () => drawModal.classList.remove('open');
-    document.querySelectorAll('#colorSwatches .swatch').forEach(sw => sw.onclick = () => {
-      document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active'));
-      sw.classList.add('active'); drawColor = sw.dataset.col;
-    });
+    document.querySelectorAll('#colorSwatches .swatch').forEach(sw => sw.onclick = () => { document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active')); sw.classList.add('active'); drawColor = sw.dataset.col; });
     function getDrawPos(e) { const r = drawCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (512 / r.width), y: (e.clientY - r.top) * (512 / r.height) }; }
-    drawCanvas.addEventListener('pointerdown', (e) => {
-      drawStrokes.push(dCtx.getImageData(0, 0, 512, 512)); if (drawStrokes.length > 15) drawStrokes.shift();
-      isDrawing = true; drawCanvas.setPointerCapture(e.pointerId);
-      const p = getDrawPos(e); dCtx.beginPath(); dCtx.moveTo(p.x, p.y); dCtx.strokeStyle = drawColor; dCtx.lineWidth = parseInt(brushSizeEl.value, 10); dCtx.lineCap = 'round'; dCtx.lineJoin = 'round';
-    });
-    drawCanvas.addEventListener('pointermove', (e) => { if (!isDrawing) return; const p = getDrawPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
-    drawCanvas.addEventListener('pointerup', () => isDrawing = false);
-    drawCanvas.addEventListener('pointercancel', () => isDrawing = false);
-    document.getElementById('drawUndoBtn').onclick = () => { if (drawStrokes.length) dCtx.putImageData(drawStrokes.pop(), 0, 0); };
-    document.getElementById('drawClearBtn').onclick = () => { drawStrokes.push(dCtx.getImageData(0, 0, 512, 512)); resetDrawCanvas(); };
+    drawCanvas.addEventListener('pointerdown', (e) => { drawStrokes.push(dCtx.getImageData(0,0,512,512)); if(drawStrokes.length>15) drawStrokes.shift(); isDrawing=true; drawCanvas.setPointerCapture(e.pointerId); const p=getDrawPos(e); dCtx.beginPath(); dCtx.moveTo(p.x,p.y); dCtx.strokeStyle=drawColor; dCtx.lineWidth=parseInt(brushSizeEl.value,10); dCtx.lineCap='round'; dCtx.lineJoin='round'; });
+    drawCanvas.addEventListener('pointermove', (e) => { if(!isDrawing)return; const p=getDrawPos(e); dCtx.lineTo(p.x,p.y); dCtx.stroke(); });
+    drawCanvas.addEventListener('pointerup', () => isDrawing = false); drawCanvas.addEventListener('pointercancel', () => isDrawing = false);
+    document.getElementById('drawUndoBtn').onclick = () => { if(drawStrokes.length) dCtx.putImageData(drawStrokes.pop(), 0, 0); };
+    document.getElementById('drawClearBtn').onclick = () => { drawStrokes.push(dCtx.getImageData(0,0,512,512)); resetDrawCanvas(); };
     document.getElementById('drawSendVisionBtn').onclick = () => {
       const dataUrl = drawCanvas.toDataURL('image/jpeg', 0.85);
       attachedVisionImage = { base64: dataUrl.split(',')[1], dataUrl };
       attachedVisionThumb.src = dataUrl; attachedVisionPill.style.display = 'inline-flex'; updateAttachedRow();
-      drawModal.classList.remove('open');
-      if (!promptInput.value.trim()) promptInput.value = 'Transforme esse meu desenho em um jogo completo!';
-      syncSendButton(); promptInput.focus();
+      drawModal.classList.remove('open'); if(!promptInput.value.trim()) promptInput.value='Transforme esse meu desenho em um jogo completo!'; syncSendButton(); promptInput.focus();
     };
-    document.getElementById('drawSendTexBtn').onclick = () => {
-      sCtx.drawImage(drawCanvas, 0, 0, 512, 512); processPBRMaps(); attachCurrentMaps('✏️ Desenho no 3D'); drawModal.classList.remove('open');
-    };
+    document.getElementById('drawSendTexBtn').onclick = () => { sCtx.drawImage(drawCanvas, 0, 0, 512, 512); processPBRMaps(); attachCurrentMaps('✏️ Desenho no 3D'); drawModal.classList.remove('open'); };
 
-    // ==================== FOTO DA GALERIA ====================
     const photoChoiceModal = document.getElementById('photoChoiceModal'), choicePhotoPreview = document.getElementById('choicePhotoPreview');
     let pendingPhotoData = null;
     photoInput.onchange = async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
       try {
-        const bmp = await createImageBitmap(file), tmp = document.createElement('canvas');
-        const scale = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
-        tmp.width = Math.round(bmp.width * scale); tmp.height = Math.round(bmp.height * scale);
-        tmp.getContext('2d').drawImage(bmp, 0, 0, tmp.width, tmp.height);
-        const dataUrl = tmp.toDataURL('image/jpeg', 0.84);
-        pendingPhotoData = { bmp, dataUrl, base64: dataUrl.split(',')[1] };
+        const bmp = await createImageBitmap(file), tmp = document.createElement('canvas'), scale = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
+        tmp.width = Math.round(bmp.width * scale); tmp.height = Math.round(bmp.height * scale); tmp.getContext('2d').drawImage(bmp, 0, 0, tmp.width, tmp.height);
+        const dataUrl = tmp.toDataURL('image/jpeg', 0.84); pendingPhotoData = { bmp, dataUrl, base64: dataUrl.split(',')[1] };
         choicePhotoPreview.src = dataUrl; photoChoiceModal.classList.add('open');
       } catch { alert('Não foi possível ler essa foto.'); }
       photoInput.value = '';
     };
     document.getElementById('closePhotoChoiceBtn').onclick = () => { pendingPhotoData = null; photoChoiceModal.classList.remove('open'); };
-    function applyPendingAsVision() { if (!pendingPhotoData) return; attachedVisionImage = { base64: pendingPhotoData.base64, dataUrl: pendingPhotoData.dataUrl }; attachedVisionThumb.src = pendingPhotoData.dataUrl; attachedVisionPill.style.display = 'inline-flex'; updateAttachedRow(); }
-    function applyPendingAsTexture() { if (!pendingPhotoData) return; const bmp = pendingPhotoData.bmp, sz = Math.min(bmp.width, bmp.height); sCtx.drawImage(bmp, (bmp.width - sz) / 2, (bmp.height - sz) / 2, sz, sz, 0, 0, 512, 512); processPBRMaps(); attachCurrentMaps('📷 Foto no 3D'); }
+    function applyPendingAsVision() { if(!pendingPhotoData)return; attachedVisionImage={base64:pendingPhotoData.base64,dataUrl:pendingPhotoData.dataUrl}; attachedVisionThumb.src=pendingPhotoData.dataUrl; attachedVisionPill.style.display='inline-flex'; updateAttachedRow(); }
+    function applyPendingAsTexture() { if(!pendingPhotoData)return; const bmp=pendingPhotoData.bmp,sz=Math.min(bmp.width,bmp.height); sCtx.drawImage(bmp,(bmp.width-sz)/2,(bmp.height-sz)/2,sz,sz,0,0,512,512); processPBRMaps(); attachCurrentMaps('📷 Foto no 3D'); }
     document.getElementById('choiceVisionBtn').onclick = () => { applyPendingAsVision(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; promptInput.focus(); };
     document.getElementById('choiceTextureBtn').onclick = () => { applyPendingAsTexture(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; };
     document.getElementById('choiceBothBtn').onclick = () => { applyPendingAsVision(); applyPendingAsTexture(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; };
 
-    // ==================== ARCADE ====================
     document.getElementById('openArcadeSideBtn').onclick = () => { closeSidebar(); openArcade(); };
     document.getElementById('closeArcadeBtn').onclick = () => arcadeModal.classList.remove('open');
     function openArcade() {
@@ -1204,7 +1053,6 @@ REGRAS DE INTELIGÊNCIA:
       arcadeModal.classList.add('open');
     }
 
-    // ==================== PRÉVIA + AUTO-CORREÇÃO ====================
     function buildRunnableHtml(rawHtml, includeEngine = true) {
       let extra = '';
       if (attachedTextures) extra += `<script>window.STUDIO_TEXTURES = ${JSON.stringify(attachedTextures)};<\/script>\n`;
@@ -1215,8 +1063,7 @@ REGRAS DE INTELIGÊNCIA:
 
     function loadIntoPreview(html) {
       lastGameError = ''; fixErrorBtn.style.display = 'none'; emptyStage.style.display = 'none';
-      lastLoadTime = Date.now();
-      previewFrame.srcdoc = buildRunnableHtml(html, true);
+      lastLoadTime = Date.now(); previewFrame.srcdoc = buildRunnableHtml(html, true);
       setTimeout(pushLiveConfigToPreview, 350);
     }
 
@@ -1226,8 +1073,7 @@ REGRAS DE INTELIGÊNCIA:
     }
     undoBtn.onclick = () => {
       if (!versionHistory.length) return;
-      currentHtml = versionHistory.pop();
-      undoBtn.style.display = versionHistory.length > 0 ? 'inline-flex' : 'none';
+      currentHtml = versionHistory.pop(); undoBtn.style.display = versionHistory.length > 0 ? 'inline-flex' : 'none';
       codeView.textContent = currentHtml; loadIntoPreview(currentHtml);
     };
 
@@ -1252,15 +1098,12 @@ REGRAS DE INTELIGÊNCIA:
           autoHealUsedForTurn = true;
           promptInput.value = `O jogo apresentou este erro automático ao iniciar: "${lastGameError}". Corrija silenciosamente mantendo tudo funcionando.`;
           sendMessage(false, false, true);
-        } else {
-          fixErrorBtn.style.display = 'inline-flex';
-        }
+        } else fixErrorBtn.style.display = 'inline-flex';
       } else if (e.data.type === 'STUDIO_AUTO_THUMB' && activeProjectId) {
         const p = projects.find(x => x.id === activeProjectId);
         if (p && e.data.dataUrl) { p.thumb = e.data.dataUrl; saveProjects(); }
-      } else if (e.data.type === 'STUDIO_SCREENSHOT_READY') {
-        shareOrDownload(e.data.dataUrl, 'print-jogo-3d.png', 'image/png');
-      } else if (e.data.type === 'STUDIO_RECORD_STATE') {
+      } else if (e.data.type === 'STUDIO_SCREENSHOT_READY') shareOrDownload(e.data.dataUrl, 'print-jogo-3d.png', 'image/png');
+      else if (e.data.type === 'STUDIO_RECORD_STATE') {
         recordBtn.textContent = e.data.recording ? '⏹️ Parar Gravação de Vídeo' : '🎥 Gravar Vídeo (Gameplay)';
         recordBtn.style.color = e.data.recording ? '#fca5a5' : '';
       } else if (e.data.type === 'STUDIO_VIDEO_READY') {
@@ -1290,13 +1133,7 @@ REGRAS DE INTELIGÊNCIA:
     document.getElementById('toggleCodeBtn').onclick = () => { moreSheet.classList.remove('open'); tweaksDrawer.classList.remove('open'); codeDrawer.classList.toggle('open'); };
     document.getElementById('closeCodeBtn').onclick = () => codeDrawer.classList.remove('open');
 
-    fixErrorBtn.onclick = () => {
-      if (!lastGameError || isBusy) return;
-      switchMainTab('chat');
-      promptInput.value = `O jogo apresentou este erro no celular: "${lastGameError}". Corrija mantendo tudo funcionando.`;
-      sendMessage(false);
-    };
-
+    fixErrorBtn.onclick = () => { if (!lastGameError || isBusy) return; switchMainTab('chat'); promptInput.value = `O jogo apresentou este erro no celular: "${lastGameError}". Corrija mantendo tudo funcionando.`; sendMessage(false); };
     document.getElementById('reloadBtn').onclick = () => { if (!currentHtml) return; previewFrame.srcdoc = ''; setTimeout(() => loadIntoPreview(currentHtml), 30); };
     document.getElementById('downloadBtn').onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return; dlBlob(new File([buildRunnableHtml(currentHtml, true)], 'meu-jogo-3d.html', { type: 'text/html' })); };
     document.getElementById('shareGameBtn').onclick = async () => {
@@ -1306,7 +1143,6 @@ REGRAS DE INTELIGÊNCIA:
       dlBlob(file);
     };
 
-    // ==================== HISTÓRICO ====================
     function saveProjects() { try { localStorage.setItem('chatgpt_studio_projects', JSON.stringify(projects.slice(0, 18))); } catch {} renderHistory(); }
     function renderHistory() {
       historyList.innerHTML = '';
@@ -1315,7 +1151,7 @@ REGRAS DE INTELIGÊNCIA:
         const span = document.createElement('span'); span.className = 'title'; span.textContent = p.title || 'Conversa';
         const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕';
         del.onclick = (e) => { e.stopPropagation(); projects = projects.filter(x => x.id !== p.id); if (activeProjectId === p.id) startNewProject(); saveProjects(); };
-        item.append(span, del); item.onclick = () => { loadProject(p.id); if (window.innerWidth <= 820) closeSidebar(); };
+        item.append(span, del); item.onclick = () => { loadProject(p.id); closeSidebar(); };
         historyList.appendChild(item);
       });
     }
@@ -1324,7 +1160,7 @@ REGRAS DE INTELIGÊNCIA:
       undoBtn.style.display = 'none'; fixErrorBtn.style.display = 'none';
       previewFrame.srcdoc = ''; emptyStage.style.display = 'flex'; codeView.textContent = ''; previewDot.style.display = 'none';
       chatContainer.innerHTML = ''; chatContainer.appendChild(welcomeBox); welcomeBox.style.display = 'block';
-      switchMainTab('chat'); if (window.innerWidth <= 820) closeSidebar(); renderHistory();
+      switchMainTab('chat'); closeSidebar(); renderHistory();
     }
     function loadProject(id) {
       const p = projects.find(x => x.id === id); if (!p) return;
@@ -1372,27 +1208,18 @@ REGRAS DE INTELIGÊNCIA:
     function attachPlayCard(wrapContainer, state) {
       let card = wrapContainer.querySelector('.artifact-card');
       if (!card) { card = document.createElement('div'); card.className = 'artifact-card'; wrapContainer.appendChild(card); }
-      if (state === 'ready') {
-        card.innerHTML = `<div><strong>Jogo / Projeto Pronto</strong><span>Toque para jogar na aba Jogar</span></div>
-          <button class="play-pill" onclick="switchMainTab('preview')">▶️ Jogar</button>`;
-      } else if (state === 'truncated') {
-        card.innerHTML = `<div><strong>Código interrompido</strong><span>Toque para continuar de onde parou</span></div>
-          <button class="play-pill" style="background:var(--amber);color:#000;" onclick="continueTruncatedCode()">⏩ Continuar</button>`;
-      } else {
-        card.innerHTML = `<div><strong>Construindo projeto...</strong><span>Gerando gráficos 3D e controles</span></div>`;
-      }
+      if (state === 'ready') card.innerHTML = `<div><strong>Jogo / Projeto Pronto</strong><span>Toque para jogar na aba Jogar</span></div><button class="play-pill" onclick="switchMainTab('preview')">▶️ Jogar</button>`;
+      else if (state === 'truncated') card.innerHTML = `<div><strong>Código interrompido</strong><span>Toque para continuar</span></div><button class="play-pill" style="background:var(--amber);color:#000;" onclick="continueTruncatedCode()">⏩ Continuar</button>`;
+      else card.innerHTML = `<div><strong>Construindo projeto...</strong><span>Gerando gráficos 3D e controles</span></div>`;
     }
 
-    // ==================== VOZ (DITADO + LIGAÇÃO) ====================
     let cachedVoices = [];
     function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || []; }
     loadVoices();
     if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = loadVoices;
 
     function syncVoiceToggleUI() {
-      const on = ttsToggle.checked;
-      quickVoiceBtn.textContent = on ? '🔊' : '🔇';
-      quickVoiceBtn.classList.toggle('voice-on', on);
+      const on = ttsToggle.checked; quickVoiceBtn.textContent = on ? '🔊' : '🔇'; quickVoiceBtn.classList.toggle('voice-on', on);
       if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     }
     ttsToggle.addEventListener('change', syncVoiceToggleUI);
@@ -1442,9 +1269,7 @@ REGRAS DE INTELIGÊNCIA:
       };
       recognition.onerror = () => { isRecording = false; micBtn.classList.remove('recording'); promptInput.placeholder = 'Peça um jogo 3D ou converse...'; };
       micBtn.onclick = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); isRecording ? recognition.stop() : recognition.start(); };
-    } else {
-      micBtn.onclick = () => alert('No iPhone, use o microfone do próprio teclado do iOS (canto inferior direito do teclado) ou ative o Ditado em Ajustes.');
-    }
+    } else micBtn.onclick = () => alert('No iPhone, use o microfone do próprio teclado do iOS (canto inferior direito).');
 
     const voiceCallOverlay = document.getElementById('voiceCallOverlay'), voiceOrb = document.getElementById('voiceOrb'), voiceCallStatus = document.getElementById('voiceCallStatus'), voiceCallCaption = document.getElementById('voiceCallCaption'), callMuteBtn = document.getElementById('callMuteBtn');
     let callActive = false, callMuted = false, callRec = null;
@@ -1452,7 +1277,7 @@ REGRAS DE INTELIGÊNCIA:
     function setOrbState(state, status, caption) { voiceOrb.className = 'voice-orb ' + state; voiceCallStatus.textContent = status; if (caption !== undefined) voiceCallCaption.textContent = caption; }
     function startCallListening() {
       if (!callActive || callMuted || isBusy) return;
-      if (!SpeechRec) { setOrbState('', 'Use o ditado do teclado', 'O Safari bloqueou a voz contínua. Use o microfone do teclado no chat.'); return; }
+      if (!SpeechRec) { setOrbState('', 'Use o ditado do teclado', 'O Safari bloqueou voz contínua. Use o microfone do teclado no chat.'); return; }
       try { if (callRec) callRec.abort(); } catch {}
       callRec = new SpeechRec(); callRec.lang = 'pt-BR'; callRec.interimResults = true; callRec.continuous = false;
       let captured = '';
@@ -1476,13 +1301,9 @@ REGRAS DE INTELIGÊNCIA:
 
     openCallBtn.onclick = () => { callActive = true; callMuted = false; callMuteBtn.textContent = '🎤'; voiceCallOverlay.classList.add('open'); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); startCallListening(); };
     voiceOrb.onclick = () => { if (!callActive) return; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (!isBusy) startCallListening(); };
-    callMuteBtn.onclick = () => {
-      callMuted = !callMuted; callMuteBtn.textContent = callMuted ? '🔇' : '🎤';
-      if (callMuted) { try { callRec?.abort(); } catch {} setOrbState('', 'Mutado', 'Toque no microfone para voltar.'); } else startCallListening();
-    };
+    callMuteBtn.onclick = () => { callMuted = !callMuted; callMuteBtn.textContent = callMuted ? '🔇' : '🎤'; if (callMuted) { try { callRec?.abort(); } catch {} setOrbState('', 'Mutado', 'Toque no microfone para voltar.'); } else startCallListening(); };
     document.getElementById('endCallBtn').onclick = () => { callActive = false; try { callRec?.abort(); } catch {} if ('speechSynthesis' in window) window.speechSynthesis.cancel(); voiceCallOverlay.classList.remove('open'); };
 
-    // ==================== PARSERS & MULTI-PROVEDOR (MAX TOKENS 8192) ====================
     function extractHtmlBlock(text) {
       const fence = '\x60\x60\x60';
       const regex = new RegExp(fence + '(?:html)?\\s*([\\s\\S]*?)' + fence, 'i');
@@ -1494,19 +1315,14 @@ REGRAS DE INTELIGÊNCIA:
       }
       return '';
     }
-
     function isHtmlTruncated(text) {
       const hasStart = text.includes('<!DOCTYPE') || text.includes('<html') || text.includes('\x60\x60\x60html');
       return hasStart && !text.toLowerCase().includes('</html>');
     }
-
     function stripCodeFromChat(text, finished = false) {
       const fence = '\x60\x60\x60';
       const idx = text.indexOf(fence);
-      if (idx !== -1) {
-        const intro = text.slice(0, idx).trim();
-        return intro || (finished ? 'Pronto! Já pode testar na aba Jogar.' : 'Programando o seu projeto...');
-      }
+      if (idx !== -1) { const intro = text.slice(0, idx).trim(); return intro || (finished ? 'Pronto! Já pode testar na aba Jogar.' : 'Programando o seu projeto...'); }
       return text;
     }
 
@@ -1535,13 +1351,7 @@ REGRAS DE INTELIGÊNCIA:
         for (const line of lines) {
           if (!line.startsWith('data:')) continue;
           const j = line.slice(5).trim(); if (!j || j === '[DONE]') continue;
-          try {
-            const data = JSON.parse(j);
-            for (const part of (data?.candidates?.[0]?.content?.parts || [])) {
-              if (part.thought || !part.text) continue;
-              fullText += part.text; onChunk(fullText);
-            }
-          } catch {}
+          try { const data = JSON.parse(j); for (const part of (data?.candidates?.[0]?.content?.parts || [])) { if (part.thought || !part.text) continue; fullText += part.text; onChunk(fullText); } } catch {}
         }
       }
       return fullText;
@@ -1597,7 +1407,6 @@ REGRAS DE INTELIGÊNCIA:
       await sendMessage(false, true);
     };
 
-    // ==================== MODO DEMO 4 JOGOS ====================
     function getDemoTemplate(userLower) {
       let weather = 'sunset';
       if (userLower.includes('chuva')) weather = 'rain';
@@ -1610,13 +1419,10 @@ REGRAS DE INTELIGÊNCIA:
           html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#090d16;color:#fff;text-align:center}header{padding:60px 20px;background:radial-gradient(circle at top,#10a37f44,#090d16 70%)}h1{font-size:clamp(28px,6vw,52px);margin-bottom:12px}p{color:#94a3b8;max-width:520px;margin:0 auto 24px}.btn{background:#10a37f;color:#fff;border:none;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:24px;max-width:900px;margin:0 auto}.card{background:#131a2a;border:1px solid #263147;padding:20px;border-radius:16px}</style></head><body><header><h1>NEXUS GAMING</h1><p>Seu portal gamer criado em segundos.</p><button class="btn" onclick="alert('Bem-vindo!')">ENTRAR NO CLÃ</button></header><section class="cards"><div class="card"><h3>🏆 Torneios</h3><p>Campeonatos mobile diários.</p></div><div class="card"><h3>🚀 Jogos 3D</h3><p>Rode direto no navegador.</p></div></section></body></html>`
         };
       }
-
-      const mode = (userLower.includes('corrida') || userLower.includes('carro')) ? 'car'
-        : (userLower.includes('avião') || userLower.includes('aviao') || userLower.includes('aéreo') || userLower.includes('nave')) ? 'plane'
-        : 'hero';
+      const mode = (userLower.includes('corrida') || userLower.includes('carro')) ? 'car' : (userLower.includes('avião') || userLower.includes('aviao') || userLower.includes('aéreo') || userLower.includes('nave')) ? 'plane' : 'hero';
       const labels = { car: 'CIDADE TURBO 3D', plane: 'COMBATE AÉREO 3D', hero: 'ILHA AVENTURA 3D' };
       const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}<\/script><style>body{margin:0;overflow:hidden;background:#03060f;font-family:system-ui,sans-serif;color:#fff;user-select:none;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:700;z-index:50}.pill{background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:999px;pointer-events:auto;color:#fff;cursor:pointer}#overlay{position:fixed;inset:0;background:rgba(3,6,15,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:60}button.play{background:#10a37f;color:#fff;border:none;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}.act{position:fixed;bottom:34px;right:20px;width:76px;height:76px;border-radius:50%;background:rgba(16,163,127,.88);color:#fff;border:2px solid rgba(255,255,255,.3);font-weight:800;font-size:13px;z-index:50;touch-action:none}</style></head><body><div id="hud"><div class="pill">💎 <span id="sc">0</span></div><div style="display:flex;gap:6px;">${mode==='car'?'<button class="pill" id="gyroBtn">📱 Volante</button>':''}<button class="pill" id="muteBtn">🔊 Música</button></div></div><div id="overlay"><h1 style="font-size:25px;margin-bottom:10px;">${labels[mode]}</h1><p style="color:#cbd5e1;margin-bottom:20px;font-size:14px;">Joystick esquerdo + arraste na direita para girar a câmera!</p><button class="play" id="startBtn">JOGAR AGORA</button></div><button class="act" id="actBtn">${mode==='hero'?'⬆️<br>PULAR':'🚀<br>TURBO'}</button><script type="module">import * as THREE from 'three';import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';let actx=null,muted=false,playing=false,actionOn=false,gyroTilt=0,useGyro=false;function playNote(f,d=0.14,t='triangle',v=0.06){if(muted||!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}const arp=[146.8,174.6,220,261.6];let st=0;setInterval(()=>{if(playing&&actx)playNote(arp[st++%arp.length],0.19,'sawtooth',0.028);},240);const scene=new THREE.Scene();window.STUDIO_ENGINE?.setWeather(THREE,scene,'${mode==='car'?'rain':weather}');const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,180);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);window.STUDIO_ENGINE?.bindRenderer(renderer);scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(18,30,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun,new THREE.HemisphereLight(0x93c5fd,0x0f172a,0.75));let floorMat=new THREE.MeshStandardMaterial({color:'${mode==='hero'?'#166534':'#111827'}',roughness:0.8});if(window.STUDIO_TEXTURES){const l=new THREE.TextureLoader(),m=l.load(window.STUDIO_TEXTURES.albedo),n=l.load(window.STUDIO_TEXTURES.normal),r=l.load(window.STUDIO_TEXTURES.roughness);[m,n,r].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);});m.colorSpace=THREE.SRGBColorSpace;floorMat=new THREE.MeshStandardMaterial({map:m,normalMap:n,roughnessMap:r,roughness:0.8});}const ground=new THREE.Mesh(new THREE.CylinderGeometry(28,32,3,32),floorMat);ground.position.y=-1.5;ground.receiveShadow=true;scene.add(ground);if(window.STUDIO_ENGINE){scene.add(window.STUDIO_ENGINE.createWater(THREE,180,-0.6));for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;const obj=i%2===0?window.STUDIO_ENGINE.createTree(THREE):window.STUDIO_ENGINE.createBuilding(THREE,3,7,3);obj.position.set(Math.cos(a)*22,0,Math.sin(a)*22);scene.add(obj);}}const player=window.STUDIO_ENGINE?('${mode}'==='car'?window.STUDIO_ENGINE.createCar(THREE,0x10a37f):'${mode}'==='plane'?window.STUDIO_ENGINE.createPlane(THREE,0x38bdf8):window.STUDIO_ENGINE.createHero(THREE,0x10a37f)):new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x10a37f}));if('${mode}'==='plane')player.position.y=4;scene.add(player);let joy={x:0,y:0,strength:0},camYaw=0,camPitch=0.35,vy=0,grounded=true,score=0;window.STUDIO_ENGINE?.createJoystick(j=>{joy=j;});window.STUDIO_ENGINE?.createTouchLook((dx,dy)=>{camYaw-=dx;camPitch=Math.max(0.1,Math.min(1.1,camPitch+dy));});const act=document.getElementById('actBtn');act.addEventListener('pointerdown',()=>{actionOn=true;if('${mode}'==='hero'&&grounded){vy=0.28;grounded=false;playNote(380,0.15);window.STUDIO_ENGINE?.vibrate(20);}});act.addEventListener('pointerup',()=>actionOn=false);act.addEventListener('pointercancel',()=>actionOn=false);const gb=document.getElementById('gyroBtn');if(gb)gb.onclick=()=>{useGyro=!useGyro;gb.textContent=useGyro?'📱 Volante ON':'📱 Volante';if(useGyro)window.STUDIO_ENGINE?.enableGyro(t=>{gyroTilt=t;});};const gems=[],gemMat=new THREE.MeshPhysicalMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:1.3,roughness:0.1});function spawnGem(){const g=new THREE.Mesh(new THREE.OctahedronGeometry(0.75,0),gemMat);g.position.set((Math.random()-0.5)*36,'${mode}'==='plane'?4:1.2,(Math.random()-0.5)*36);g.castShadow=true;scene.add(g);gems.push(g);}for(let i=0;i<9;i++)spawnGem();const k={};addEventListener('keydown',e=>{k[e.key]=1;if(e.key===' ')actionOn=true;});addEventListener('keyup',e=>{k[e.key]=0;if(e.key===' ')actionOn=false;});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});document.getElementById('startBtn').onclick=()=>{actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();playing=true;document.getElementById('overlay').style.display='none';};document.getElementById('muteBtn').onclick=()=>{muted=!muted;document.getElementById('muteBtn').textContent=muted?'🔇 Mudo':'🔊 Música';};function loop(){requestAnimationFrame(loop);const t=performance.now()*0.001,spd=window.STUDIO_ENGINE?window.STUDIO_ENGINE.config.speed:1;if(playing){let mx=0,mz=0;if(joy.strength>0.08){mx=joy.x;mz=joy.y;}else{mx=(k.ArrowRight||k.d?1:0)-(k.ArrowLeft||k.a?1:0);mz=(k.ArrowDown||k.s?1:0)-(k.ArrowUp||k.w?1:0);}if(useGyro&&Math.abs(gyroTilt)>0.08)mx=gyroTilt;const sin=Math.sin(camYaw),cos=Math.cos(camYaw),wx=mx*cos+mz*sin,wz=mz*cos-mx*sin,mag=Math.min(1,Math.hypot(wx,wz)),boost=(actionOn&&'${mode}'!=='hero')?1.7:1.0;if(mag>0.05){player.rotation.y=Math.atan2(-wx,-wz);player.position.x=Math.max(-24,Math.min(24,player.position.x+wx*0.22*spd*boost));player.position.z=Math.max(-24,Math.min(24,player.position.z+wz*0.22*spd*boost));}if('${mode}'==='hero'){window.STUDIO_ENGINE?.animateHero(player,mag,t);player.position.y+=vy;if(player.position.y>0)vy-=0.015;else{player.position.y=0;vy=0;grounded=true;}}else if(player.userData.wheels){player.userData.wheels.forEach(w=>w.rotation.x+=mag*0.25*boost);}gems.forEach((g,i)=>{g.rotation.y+=0.04;if(g.position.distanceTo(player.position)<2.3){window.STUDIO_ENGINE?.createExplosion(THREE,scene,g.position,0x38bdf8);scene.remove(g);gems.splice(i,1);spawnGem();score+=10;document.getElementById('sc').textContent=score;playNote(720,0.14,'sine',0.12);window.STUDIO_ENGINE?.vibrate(25);}});}const dist=9.5;camera.position.lerp(new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,player.position.y+2+Math.sin(camPitch)*dist,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*dist),0.12);camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);renderer.render(scene,camera);}loop();<\/script></body></html>`;
-      return { msg: `Criei o ${labels[mode]}! Arraste o dedo no lado direito para girar a câmera. Para liberar toda a minha inteligência, toque em Conectar chave grátis no menu!`, html };
+      return { msg: `Criei o ${labels[mode]}! Arraste o dedo no lado direito para girar a câmera. Para liberar toda a minha inteligência, toque em Conectar chave grátis!`, html };
     }
 
     async function runSmartDemoMode(userText, aiUi, fromCall) {
@@ -1640,19 +1446,14 @@ REGRAS DE INTELIGÊNCIA:
       else { speakText(demo.msg); if (autoOpenToggle.checked) switchMainTab('preview'); }
     }
 
-    // ==================== ENVIO PRINCIPAL + AUTO-CONTINUAÇÃO ====================
     async function sendMessage(fromCall = false, isContinuation = false, isAutoHeal = false) {
       const text = promptInput.value.trim();
       if (!text || isBusy) return;
-
-      isBusy = true;
-      promptInput.value = ''; syncSendButton();
+      isBusy = true; promptInput.value = ''; syncSendButton();
       if (!isContinuation && !isAutoHeal) autoHealUsedForTurn = false;
-
       const visionSnap = attachedVisionImage;
       if (!isContinuation && !isAutoHeal) addUserBubble(text, visionSnap ? visionSnap.dataUrl : '');
-      const aiUi = addAiBubble(isAutoHeal ? 'Corrigindo um detalhe automaticamente...' : isContinuation ? 'Finalizando o código...' : 'Pensando...', false);
-
+      const aiUi = addAiBubble(isAutoHeal ? 'Corrigindo automaticamente...' : isContinuation ? 'Finalizando o código...' : 'Pensando...', false);
       conversation.push({ role: 'user', parts: [{ text }] });
 
       const chain = getProviderChain();
@@ -1663,9 +1464,7 @@ REGRAS DE INTELIGÊNCIA:
       }
 
       let promptForModel = text;
-      if (!isContinuation && currentHtml && conversation.length > 2) {
-        promptForModel += `\n\n[CÓDIGO ATUAL DO PROJETO (preserve tudo que funciona e aplique apenas o pedido):\n\x60\x60\x60html\n${currentHtml}\n\x60\x60\x60\n]`;
-      }
+      if (!isContinuation && currentHtml && conversation.length > 2) promptForModel += `\n\n[CÓDIGO ATUAL DO PROJETO:\n\x60\x60\x60html\n${currentHtml}\n\x60\x60\x60\n]`;
       if (attachedTextures) promptForModel += '\n[Textura PBR disponível em window.STUDIO_TEXTURES ({ albedo, normal, roughness }).]';
       if (attachedCodeFile) promptForModel += `\n[Arquivo "${attachedCodeFile.name}":\n${attachedCodeFile.content}\n]`;
 
@@ -1704,12 +1503,10 @@ REGRAS DE INTELIGÊNCIA:
             isBusy = false;
             const tail = incompleteCodeBuffer.slice(-300);
             promptInput.value = `Continue exatamente de onde parou após:\n${tail}\nComplete até </html> e feche o bloco.`;
-            await sendMessage(fromCall, true);
-            return;
+            await sendMessage(fromCall, true); return;
           }
-          aiUi.content.textContent = 'O código ficou muito grande e parou antes do fim. Toque em Continuar!';
-          attachPlayCard(aiUi.wrap, 'truncated');
-          return;
+          aiUi.content.textContent = 'O código ficou grande e parou antes do fim. Toque em Continuar!';
+          attachPlayCard(aiUi.wrap, 'truncated'); return;
         }
 
         incompleteCodeBuffer = '';
@@ -1737,7 +1534,6 @@ REGRAS DE INTELIGÊNCIA:
     sendBtn.onclick = () => sendMessage(false);
     promptInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(false); } });
 
-    // ==================== PROCESSADOR PBR ====================
     const studioModal = document.getElementById('studioModal');
     document.getElementById('closeStudioBtn').onclick = () => studioModal.classList.remove('open');
     const albedoCanvas = document.getElementById('albedoCanvas'), normalCanvas = document.getElementById('normalCanvas'), roughnessCanvas = document.getElementById('roughnessCanvas');
@@ -1833,8 +1629,3 @@ REGRAS DE INTELIGÊNCIA:
   </script>
 </body>
 </html>
-
-Agora a interface ficou muito mais leve e parecida com o ChatGPT no iPhone, e a
-IA está mais inteligente e preparada para iOS (com auto-continuação,
-auto-correção e vídeo em MP4). Só colar no seu index.html lá no GitHub R.iA e
-atualizar o link no Safari!
