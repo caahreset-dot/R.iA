@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="R.iA Studio" />
-  <title>R.iA — Game & Web Studio</title>
+  <title>R.iA — Autonomous Game & Web Studio</title>
   <link id="pwaManifest" rel="manifest" />
   <script type="importmap">
     {
@@ -28,6 +28,7 @@
       --green: #10a37f;
       --red: #ef4444;
       --amber: #f59e0b;
+      --blue: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +42,7 @@
       overflow: hidden;
     }
 
-    /* MENU LATERAL FIXO (NUNCA ESPREME A TELA) */
+    /* MENU LATERAL FIXO */
     .sidebar-backdrop {
       display: none; position: fixed; inset: 0;
       background: rgba(0, 0, 0, 0.6); z-index: 35;
@@ -68,6 +69,21 @@
     .side-btn:active { background: var(--card); }
     .side-btn.accent { background: var(--card); border-color: rgba(255,255,255,0.14); }
 
+    .auto-engine-badge {
+      margin: 0 12px 6px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(16, 163, 127, 0.14);
+      border: 1px solid rgba(16, 163, 127, 0.35);
+      font-size: 12px;
+      color: #6ee7b7;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .auto-engine-badge strong { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 8px var(--green); }
+
     .history-label {
       font-size: 11px; font-weight: 600; color: var(--muted);
       padding: 8px 14px 4px; text-transform: uppercase; letter-spacing: 0.04em;
@@ -88,12 +104,12 @@
     }
     .side-footer select {
       width: 100%; min-height: 38px; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; font-size: 13.5px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; font-size: 13px;
     }
     .toggle-row { display: flex; align-items: center; justify-content: space-between; color: var(--text); min-height: 28px; }
     .toggle-row input { width: 18px; height: 18px; accent-color: var(--green); }
 
-    /* WORKSPACE SEMPRE 100% LARGURA */
+    /* WORKSPACE */
     .workspace {
       width: 100%;
       height: 100dvh;
@@ -139,14 +155,19 @@
     }
 
     .welcome-box { margin: auto 0; text-align: center; padding: 12px 4px; width: 100%; }
-    .welcome-box h1 { font-size: 24px; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.02em; }
-    .welcome-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+    .welcome-box h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .welcome-box p { color: var(--muted); font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
 
-    .key-cta {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(16, 163, 127, 0.16); border: 1px solid rgba(16, 163, 127, 0.45);
-      color: #6ee7b7; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
-      cursor: pointer; margin-bottom: 18px;
+    .engine-pill-row {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-bottom: 18px;
+    }
+    .engine-chip {
+      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: #d4d4d8;
+    }
+    .engine-chip.active {
+      background: rgba(16, 163, 127, 0.16); border-color: rgba(16, 163, 127, 0.45); color: #6ee7b7;
     }
 
     .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
@@ -176,10 +197,14 @@
     .ai-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .ai-content { font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
-    .ai-actions { display: flex; align-items: center; gap: 8px; }
+    .ai-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .mini-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
       border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .brain-tag {
+      font-size: 11px; color: #6ee7b7; background: rgba(16, 163, 127, 0.14);
+      border: 1px solid rgba(16, 163, 127, 0.3); border-radius: 999px; padding: 3px 9px;
     }
 
     .artifact-card {
@@ -195,7 +220,7 @@
       padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; min-height: 40px; white-space: nowrap;
     }
 
-    /* COMPOSER CHATGPT */
+    /* COMPOSER */
     .composer-wrap {
       width: 100%; padding: 6px 12px calc(12px + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: center; background: var(--bg);
@@ -236,8 +261,20 @@
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    /* PRÉVIA */
+    /* PRÉVIA E MODO TELA CHEIA IOS */
     #previewView { flex: 1; width: 100%; display: none; flex-direction: column; min-height: 0; background: #000; position: relative; }
+    #previewView.simulated-fullscreen {
+      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
+      width: 100vw !important; height: 100dvh !important;
+    }
+    #previewView.simulated-fullscreen .preview-bar { display: none !important; }
+    #exitFullscreenFab {
+      display: none; position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px;
+      z-index: 10000; background: rgba(0,0,0,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    #previewView.simulated-fullscreen #exitFullscreenFab { display: inline-flex; }
+
     .preview-bar { height: 46px; background: var(--side); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
     .pill-tool {
       background: transparent; border: 1px solid var(--border); color: var(--text);
@@ -345,7 +382,6 @@
     .modal-input { width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; font-size: 16px; outline: none; }
     .status-box { font-size: 13px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.05); color: var(--muted); line-height: 1.45; }
     .status-box.ok { background: rgba(16,163,127,0.16); color: #6ee7b7; border: 1px solid rgba(16,163,127,0.4); }
-    .status-box.err { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
 
     .studio-grid { display: grid; grid-template-columns: 1fr 260px; gap: 14px; }
     .maps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -379,9 +415,9 @@
     setTimeout(function() {
       const c = document.querySelector('canvas'); if (!c) return;
       try {
-        const tmp = document.createElement('canvas'); tmp.width = 320; tmp.height = 200;
-        tmp.getContext('2d').drawImage(c, 0, 0, 320, 200);
-        window.parent.postMessage({ type: 'STUDIO_AUTO_THUMB', dataUrl: tmp.toDataURL('image/jpeg', 0.65) }, '*');
+        const tmp = document.createElement('canvas'); tmp.width = 240; tmp.height = 150;
+        tmp.getContext('2d').drawImage(c, 0, 0, 240, 150);
+        window.parent.postMessage({ type: 'STUDIO_AUTO_THUMB', dataUrl: tmp.toDataURL('image/jpeg', 0.45) }, '*');
       } catch(_) {}
     }, 1500);
 
@@ -585,18 +621,23 @@
     <div class="side-group">
       <button class="side-btn accent" id="newChatBtn">✏️ Novo jogo ou conversa</button>
       <button class="side-btn" id="openArcadeSideBtn">🕹️ Meu Arcade (Jogos Salvos)</button>
-      <button class="side-btn" id="openKeyFromSideBtn">🔑 Chaves IA Grátis</button>
       <button class="side-btn" id="openInstallFromSideBtn">📲 Instalar & Backup</button>
     </div>
+
+    <div class="auto-engine-badge">
+      <strong><span class="pulse-dot"></span> Roteador Autônomo Ativo</strong>
+      <span id="activeBrainLabel">Alternância automática: GPT • Gemini • Claude • Codex</span>
+    </div>
+
     <div class="history-label">Histórico</div>
     <div class="history-list" id="historyList"></div>
     <div class="side-footer">
       <select id="modelSelect">
-        <option value="auto">⚡ IA Automática (Melhor disponível)</option>
-        <option value="gemini-4-hydrogen">Google Gemini 4 Hydrogen</option>
-        <option value="gemini-3.8-flash">Google Gemini 3.8 Flash</option>
-        <option value="openrouter/free">OpenRouter Free Auto</option>
-        <option value="qwen/qwen3.8-27b">Groq Qwen 3.8 27B</option>
+        <option value="auto">🧠 Autônomo (Escolhe a melhor IA sozinho)</option>
+        <option value="codex">💻 Foco Código (Codex / Qwen-Coder)</option>
+        <option value="gpt">⚡ Foco ChatGPT (OpenAI GPT)</option>
+        <option value="gemini">✨ Foco Gemini (Google)</option>
+        <option value="claude">🎭 Foco Claude (Anthropic)</option>
       </select>
       <label class="toggle-row"><span>🧠 Auto-corrigir erros</span><input type="checkbox" id="autoHealToggle" checked /></label>
       <label class="toggle-row"><span>🔊 Responder falando</span><input type="checkbox" id="ttsToggle" checked /></label>
@@ -621,9 +662,14 @@
       <div class="chat-scroll" id="chatScroll">
         <div class="chat-container" id="chatContainer">
           <div class="welcome-box" id="welcomeBox">
-            <h1>Como posso ajudar hoje?</h1>
-            <p>Peça qualquer jogo 3D ou site, envie um desenho pelo <b>+</b> ou converse por voz comigo.</p>
-            <button class="key-cta" id="welcomeKeyBtn">🔑 Conectar chave grátis da IA</button>
+            <h1>R.iA Autônoma</h1>
+            <p>Sem chaves para configurar. Eu alterno sozinha entre <b>ChatGPT, Gemini, Claude e Codex</b> conforme a sua tarefa.</p>
+            <div class="engine-pill-row">
+              <span class="engine-chip active">⚡ Sem Chave API</span>
+              <span class="engine-chip">🧠 Troca Automática</span>
+              <span class="engine-chip">💻 Codex 3D</span>
+              <span class="engine-chip">🎙️ Voz Natural</span>
+            </div>
             <div class="prompt-grid">
               <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D realista de corrida na cidade com chuva, carro detalhado, giroscópio e música')">🏎️ Corrida 3D na Chuva<small>Joystick, giroscópio e música</small></button>
               <button class="prompt-card" onclick="usePrompt('Crie um jogo 3D de aventura em uma ilha ao pôr do sol com personagem articulado e ondas')">🏝️ Aventura 3D na Ilha<small>Câmera 360° arrastando o dedo</small></button>
@@ -653,6 +699,7 @@
     </section>
 
     <section id="previewView">
+      <button id="exitFullscreenFab">✕ Sair da Tela Cheia</button>
       <div class="preview-bar">
         <div class="row">
           <button class="pill-tool" id="backToChatBtn">← Chat</button>
@@ -715,7 +762,7 @@
       <button class="sheet-item" id="screenshotBtn">📸 Tirar Print do Jogo</button>
       <button class="sheet-item" id="recordBtn">🎥 Gravar Vídeo (Gameplay)</button>
       <button class="sheet-item" id="tweaksBtn">🎛️ Ajustes Ao Vivo</button>
-      <button class="sheet-item" id="landscapeBtn">📱 Virar Tela (Paisagem)</button>
+      <button class="sheet-item" id="landscapeBtn">📱 Tela Cheia / Paisagem</button>
       <button class="sheet-item" id="toggleCodeBtn">💻 Ver Código HTML</button>
       <div class="sheet-sep"></div>
       <button class="sheet-item" id="shareGameBtn">📤 Enviar Jogo (WhatsApp / Arquivos)</button>
@@ -753,7 +800,7 @@
 
   <div class="modal-backdrop" id="arcadeModal">
     <div class="modal-card wide">
-      <div class="row" style="justify-content:space-between;"><div><strong style="font-size:16px;">🕹️ Meu Arcade</strong><div style="font-size:12px;color:var(--muted);">Toque em Jogar.</div></div><button class="pill-tool" id="closeArcadeBtn">✕</button></div>
+      <div class="row" style="justify-content:space-between;"><div><strong style="font-size:16px;">🕹️ Meu Arcade</strong><div style="font-size:12px;color:var(--muted);">Salvo localmente sem limite de tamanho.</div></div><button class="pill-tool" id="closeArcadeBtn">✕</button></div>
       <div class="arcade-grid" id="arcadeGrid"></div>
     </div>
   </div>
@@ -762,19 +809,6 @@
     <div style="font-size:14px;color:#94a3b8;font-weight:600;">📞 Conversa por Voz</div>
     <div class="voice-orb-wrap"><div class="voice-orb listening" id="voiceOrb"></div><div class="voice-status" id="voiceCallStatus">Estou ouvindo...</div><div class="voice-caption" id="voiceCallCaption">Fale naturalmente.</div></div>
     <div class="voice-controls"><button class="v-btn" id="callMuteBtn">🎤</button><button class="v-btn end" id="endCallBtn">✕</button></div>
-  </div>
-
-  <div class="modal-backdrop" id="keyModal">
-    <div class="modal-card">
-      <div class="row" style="justify-content:space-between;"><strong style="font-size:16px;">🔑 Chaves Grátis da IA</strong><button class="pill-tool" id="closeKeyModalBtn">✕</button></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;">Cole sua chave grátis do Google Gemini e, se quiser, chaves extras de Plano B.</p>
-      <div><label class="field-label">1. Google Gemini (aistudio.google.com)</label><input type="text" id="geminiKeyInput" class="modal-input" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" /></div>
-      <div><label class="field-label">2. Plano B: OpenRouter (openrouter.ai)</label><input type="text" id="openrouterKeyInput" class="modal-input" placeholder="Opcional: sk-or-v1-..." autocomplete="off" spellcheck="false" /></div>
-      <div><label class="field-label">3. Plano B: Groq (console.groq.com)</label><input type="text" id="groqKeyInput" class="modal-input" placeholder="Opcional: gsk_..." autocomplete="off" spellcheck="false" /></div>
-      <div class="status-box" id="keyStatusMsg">Nenhuma chave salva ainda.</div>
-      <button class="play-pill" id="confirmKeyBtn" style="width:100%;font-size:15px;">✅ Confirmar e Salvar Chaves</button>
-      <button class="pill-tool" id="clearKeyBtn" style="width:100%;justify-content:center;">🗑️ Limpar Chaves</button>
-    </div>
   </div>
 
   <div class="modal-backdrop" id="installModal">
@@ -806,25 +840,209 @@
     import * as THREE from 'three';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+    /* ==========================================================================
+       1. PWA & STORAGE INDEXEDDB (EVITA ESTOURAR MEMÓRIA NO IPHONE)
+       ========================================================================== */
     (function setupPWA() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#171717"/><circle cx="96" cy="96" r="60" fill="#10a37f"/><text x="96" y="114" font-size="58" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">3D</text></svg>`;
       const manifest = { name: 'R.iA Studio 3D', short_name: 'R.iA Studio', start_url: '.', display: 'standalone', background_color: '#212121', theme_color: '#212121', icons: [{ src: 'data:image/svg+xml;base64,' + btoa(iconSvg), sizes: '192x192', type: 'image/svg+xml' }] };
       try { document.getElementById('pwaManifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })); } catch {}
     })();
 
+    const DB_NAME = 'ria_autonomous_studio_db';
+    const STORE_NAME = 'projects';
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbLoadAll() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+          req.onerror = () => resolve([]);
+        });
+      } catch {
+        try { return JSON.parse(localStorage.getItem('chatgpt_studio_projects') || '[]'); } catch { return []; }
+      }
+    }
+    async function dbSaveAll(list) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        list.slice(0, 30).forEach(item => store.put(item));
+      } catch {
+        try { localStorage.setItem('chatgpt_studio_projects', JSON.stringify(list.slice(0, 8))); } catch {}
+      }
+    }
+
     let deferredPrompt = null;
     const nativeInstallBtn = document.getElementById('nativeInstallBtn');
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; nativeInstallBtn.style.display = 'block'; });
     nativeInstallBtn.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; nativeInstallBtn.style.display = 'none'; };
 
-    const SYSTEM_PROMPT = `Você é R.iA, uma Inteligência Artificial sênior extremamente inteligente, especialista em jogos 3D WebGL (Three.js), arquitetura web, áudio procedural e design para celular.
+    /* ==========================================================================
+       2. ROTEADOR AUTÔNOMO MULTI-IA EMBUTIDO (SEM CHAVE API MANUAL)
+       Alterna sozinho entre GPT, Gemini, Claude, Codex/Qwen e DeepSeek
+       ========================================================================== */
+    const RIA_AUTONOMOUS_ROUTER = {
+      pool: [
+        { id: 'codex-qwen', label: 'Codex / Qwen-Coder 32B', family: 'codex', model: 'qwen-coder', role: 'code', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'deepseek-r1', label: 'DeepSeek Coder / R1', family: 'codex', model: 'deepseek', role: 'code', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'gpt-4o', label: 'ChatGPT (OpenAI)', family: 'gpt', model: 'openai', role: 'general', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'gemini-pro', label: 'Gemini (Google)', family: 'gemini', model: 'gemini', role: 'general', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'claude-sonnet', label: 'Claude (Anthropic)', family: 'claude', model: 'claude', role: 'general', endpoint: 'https://text.pollinations.ai/openai' }
+      ],
+      health: {},
 
-REGRAS:
-1. Se o usuário estiver conversando ou tirando dúvidas, responda em português natural SEM gerar código HTML desnecessário.
-2. Se o usuário enviar uma IMAGEM ou DESENHO, analise-o e crie exatamente o jogo, site ou correção pedida.
+      detectTaskType(text, hasCurrentCode) {
+        const t = text.toLowerCase();
+        const codeSignals = /(crie|criar|faz|fazer|gere|gerar|jogo|game|3d|site|página|pagina|html|código|codigo|corrija|erro|bug|adicione|melhore|fase|inimigo|chefão|chefao|carro|avião|aviao|ilha|corrida|fps|colisão|colisao)/;
+        if (hasCurrentCode || codeSignals.test(t)) return 'code';
+        return 'chat';
+      },
+
+      selectChain(preference, taskType) {
+        let ordered = [...this.pool];
+        if (preference !== 'auto') {
+          ordered.sort((a, b) => (a.family === preference ? -1 : b.family === preference ? 1 : 0));
+        } else if (taskType === 'code') {
+          ordered.sort((a, b) => (a.role === 'code' ? -1 : b.role === 'code' ? 1 : 0));
+        } else {
+          ordered.sort((a, b) => (a.role === 'general' ? -1 : b.role === 'general' ? 1 : 0));
+        }
+        // Coloca motores que falharam recentemente no final da fila automaticamente
+        const now = Date.now();
+        ordered.sort((a, b) => {
+          const fa = (this.health[a.id] && now - this.health[a.id] < 45000) ? 1 : 0;
+          const fb = (this.health[b.id] && now - this.health[b.id] < 45000) ? 1 : 0;
+          return fa - fb;
+        });
+        return ordered;
+      },
+
+      async ask({ preference = 'auto', systemPrompt, conversation, latestUserParts, hasCurrentCode, onChunk, onSwitchEngine }) {
+        const lastUserText = latestUserParts.find(p => p.text)?.text || '';
+        const taskType = this.detectTaskType(lastUserText, hasCurrentCode);
+        const chain = this.selectChain(preference, taskType);
+
+        const formattedMessages = [{ role: 'system', content: systemPrompt }];
+        conversation.forEach((msg, idx) => {
+          if (idx === conversation.length - 1) {
+            const imgPart = latestUserParts.find(p => p.inlineData);
+            if (imgPart) {
+              formattedMessages.push({
+                role: 'user',
+                content: [
+                  { type: 'text', text: lastUserText },
+                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imgPart.inlineData.data}` } }
+                ]
+              });
+            } else {
+              formattedMessages.push({ role: 'user', content: lastUserText });
+            }
+          } else {
+            formattedMessages.push({
+              role: msg.role === 'model' ? 'assistant' : 'user',
+              content: msg.parts?.[0]?.text || ''
+            });
+          }
+        });
+
+        let lastErr = null;
+        for (const engine of chain) {
+          try {
+            if (onSwitchEngine) onSwitchEngine(engine);
+            const text = await this._callWithTimeout(engine, formattedMessages, onChunk, 55000);
+            if (text && text.trim().length > 2) {
+              delete this.health[engine.id];
+              return { text, engine };
+            }
+          } catch (err) {
+            this.health[engine.id] = Date.now();
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Todos os motores estão ocupados no momento.');
+      },
+
+      async _callWithTimeout(engine, messages, onChunk, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(engine.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: engine.model,
+              messages,
+              stream: true,
+              seed: Math.floor(Math.random() * 999999)
+            })
+          });
+          if (!res.ok) throw new Error(`${engine.label} HTTP ${res.status}`);
+
+          const contentType = res.headers.get('content-type') || '';
+          if (!res.body || contentType.includes('application/json')) {
+            const data = await res.json();
+            const txt = data?.choices?.[0]?.message?.content || '';
+            if (txt) onChunk(txt);
+            return txt;
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = '', fullText = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(payload);
+                const delta = parsed?.choices?.[0]?.delta?.content || parsed?.choices?.[0]?.message?.content || '';
+                if (delta) {
+                  fullText += delta;
+                  onChunk(fullText);
+                }
+              } catch {}
+            }
+          }
+          return fullText;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    };
+
+    const SYSTEM_PROMPT = `Você é R.iA, uma Inteligência Artificial sênior autônoma especialista em jogos 3D WebGL (Three.js), arquitetura web, áudio procedural e design mobile.
+
+REGRAS OBRIGATÓRIAS:
+1. Se o usuário estiver apenas conversando ou tirando dúvidas, responda em português natural e direto SEM gerar código HTML.
+2. Se o usuário enviar uma IMAGEM ou DESENHO, analise-o e construa exatamente o jogo, site ou ajuste pedido.
 3. Quando criar ou modificar um jogo ou site:
-   - Planeje regras, física, colisões justas, pontuação, vidas e controles de iPhone/Android antes de escrever.
-   - Escreva 1 a 3 frases curtas e naturais em português explicando o que fez.
+   - Planeje regras, física, colisões justas, pontuação, vidas e controles de toque para celular antes de escrever.
+   - Escreva 1 a 2 frases curtas e naturais em português explicando o que fez.
    - Entregue TODO o código funcional e completo em um ÚNICO arquivo HTML dentro de \`\`\`html ... \`\`\`.
    - Ao modificar um jogo existente, preserve todas as mecânicas anteriores e aplique exatamente a melhoria pedida.
 4. COMPATIBILIDADE MOBILE/iOS:
@@ -844,10 +1062,10 @@ REGRAS:
 
     const sidebar = document.getElementById('sidebar'), sidebarBackdrop = document.getElementById('sidebarBackdrop');
     const historyList = document.getElementById('historyList'), modelEl = document.getElementById('modelSelect');
+    const activeBrainLabel = document.getElementById('activeBrainLabel');
     const autoHealToggle = document.getElementById('autoHealToggle'), ttsToggle = document.getElementById('ttsToggle'), autoOpenToggle = document.getElementById('autoOpenToggle');
-    const quickVoiceBtn = document.getElementById('quickVoiceBtn'), welcomeKeyBtn = document.getElementById('welcomeKeyBtn');
+    const quickVoiceBtn = document.getElementById('quickVoiceBtn');
 
-    const keyModal = document.getElementById('keyModal'), geminiKeyInput = document.getElementById('geminiKeyInput'), openrouterKeyInput = document.getElementById('openrouterKeyInput'), groqKeyInput = document.getElementById('groqKeyInput'), confirmKeyBtn = document.getElementById('confirmKeyBtn'), keyStatusMsg = document.getElementById('keyStatusMsg');
     const arcadeModal = document.getElementById('arcadeModal'), arcadeGrid = document.getElementById('arcadeGrid'), installModal = document.getElementById('installModal');
 
     const tabChat = document.getElementById('tabChat'), tabPreview = document.getElementById('tabPreview'), previewDot = document.getElementById('previewDot');
@@ -866,67 +1084,20 @@ REGRAS:
     const engineTemplate = document.getElementById('engineTemplate').textContent;
 
     let projects = [];
-    try { projects = JSON.parse(localStorage.getItem('chatgpt_studio_projects') || '[]'); } catch { projects = []; }
     let activeProjectId = null, conversation = [], currentHtml = '', versionHistory = [];
     let attachedTextures = null, attachedVisionImage = null, attachedCodeFile = null;
     let isBusy = false, lastGameError = '', incompleteCodeBuffer = '', autoHealUsedForTurn = false, lastLoadTime = 0;
 
-    function getKeys() {
-      return {
-        gemini: (localStorage.getItem('studio_gemini_key') || '').trim(),
-        openrouter: (localStorage.getItem('studio_openrouter_key') || '').trim(),
-        groq: (localStorage.getItem('studio_groq_key') || '').trim()
-      };
-    }
-
-    function refreshKeyBadge() {
-      const k = getKeys();
-      geminiKeyInput.value = k.gemini; openrouterKeyInput.value = k.openrouter; groqKeyInput.value = k.groq;
-      const list = []; if (k.gemini) list.push('Gemini'); if (k.openrouter) list.push('OpenRouter'); if (k.groq) list.push('Groq');
-      if (list.length > 0) {
-        welcomeKeyBtn.style.display = 'none';
-        keyStatusMsg.className = 'status-box ok'; keyStatusMsg.textContent = 'Chaves ativas: ' + list.join(' + ') + '.';
-      } else {
-        welcomeKeyBtn.style.display = 'inline-flex';
-        keyStatusMsg.className = 'status-box'; keyStatusMsg.textContent = 'Nenhuma chave salva (Modo Demonstração ativo).';
-      }
-    }
-    refreshKeyBadge();
-
-    function openKeyModal() { closeSidebar(); refreshKeyBadge(); keyModal.classList.add('open'); }
-    welcomeKeyBtn.onclick = openKeyModal;
-    document.getElementById('openKeyFromSideBtn').onclick = openKeyModal;
-    document.getElementById('closeKeyModalBtn').onclick = () => keyModal.classList.remove('open');
-
-    confirmKeyBtn.onclick = async () => {
-      const g = geminiKeyInput.value.trim(), o = openrouterKeyInput.value.trim(), q = groqKeyInput.value.trim();
-      if (!g && !o && !q) { keyStatusMsg.className = 'status-box err'; keyStatusMsg.textContent = 'Cole pelo menos uma chave.'; return; }
-      confirmKeyBtn.disabled = true; confirmKeyBtn.textContent = '⏳ Confirmando...';
-      const notes = []; let hadErr = false;
-      if (g) {
-        try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(g)}`);
-          if (r.ok) { localStorage.setItem('studio_gemini_key', g); notes.push('Gemini OK'); } else { hadErr = true; notes.push('Gemini recusada'); }
-        } catch { localStorage.setItem('studio_gemini_key', g); notes.push('Gemini salva'); }
-      } else localStorage.removeItem('studio_gemini_key');
-      if (o) { localStorage.setItem('studio_openrouter_key', o); notes.push('OpenRouter salva'); } else localStorage.removeItem('studio_openrouter_key');
-      if (q) { localStorage.setItem('studio_groq_key', q); notes.push('Groq salva'); } else localStorage.removeItem('studio_groq_key');
-      refreshKeyBadge();
-      if (hadErr && !o && !q) { keyStatusMsg.className = 'status-box err'; keyStatusMsg.textContent = 'Chave do Gemini recusada.'; }
-      else { keyStatusMsg.className = 'status-box ok'; keyStatusMsg.textContent = 'Confirmado! ' + notes.join(' | '); setTimeout(() => keyModal.classList.remove('open'), 850); }
-      confirmKeyBtn.disabled = false; confirmKeyBtn.textContent = '✅ Confirmar e Salvar Chaves';
-    };
-
-    document.getElementById('clearKeyBtn').onclick = () => {
-      localStorage.removeItem('studio_gemini_key'); localStorage.removeItem('studio_openrouter_key'); localStorage.removeItem('studio_groq_key');
-      refreshKeyBadge();
-    };
+    (async function initStorage() {
+      projects = await dbLoadAll();
+      renderHistory();
+    })();
 
     const backupInput = document.getElementById('backupInput');
     document.getElementById('openInstallFromSideBtn').onclick = () => { closeSidebar(); installModal.classList.add('open'); };
     document.getElementById('closeInstallBtn').onclick = () => installModal.classList.remove('open');
     document.getElementById('exportBackupBtn').onclick = () => {
-      const file = new File([JSON.stringify({ version: 7, projects }, null, 2)], 'meu-arcade-backup.json', { type: 'application/json' });
+      const file = new File([JSON.stringify({ version: 8, projects }, null, 2)], 'meu-arcade-backup.json', { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ title: 'Backup R.iA', files: [file] }).catch(() => dlBlob(file));
       else dlBlob(file);
     };
@@ -938,7 +1109,7 @@ REGRAS:
         const parsed = JSON.parse(await f.text()), list = Array.isArray(parsed) ? parsed : (parsed.projects || []);
         const ids = new Set(projects.map(p => p.id));
         list.forEach(p => { if (p && p.id && !ids.has(p.id)) projects.push(p); });
-        saveProjects(); alert(`Backup restaurado! Total: ${projects.length} projetos.`);
+        await saveProjects(); alert(`Backup restaurado! Total: ${projects.length} projetos.`);
       } catch { alert('Arquivo inválido.'); }
       backupInput.value = '';
     };
@@ -955,7 +1126,10 @@ REGRAS:
       if (!isChat) previewDot.style.display = 'none';
     };
     tabChat.onclick = () => switchMainTab('chat'); tabPreview.onclick = () => switchMainTab('preview');
-    document.getElementById('backToChatBtn').onclick = () => switchMainTab('chat');
+    document.getElementById('backToChatBtn').onclick = () => {
+      previewView.classList.remove('simulated-fullscreen');
+      switchMainTab('chat');
+    };
 
     function syncSendButton() {
       const hasText = promptInput.value.trim().length > 0;
@@ -1094,7 +1268,7 @@ REGRAS:
       if (!e.data) return;
       if (e.data.type === 'STUDIO_GAME_ERROR') {
         lastGameError = e.data.msg || 'Erro desconhecido';
-        if (autoHealToggle.checked && !autoHealUsedForTurn && !isBusy && getKeys().gemini && (Date.now() - lastLoadTime < 5000)) {
+        if (autoHealToggle.checked && !autoHealUsedForTurn && !isBusy && (Date.now() - lastLoadTime < 5000)) {
           autoHealUsedForTurn = true;
           promptInput.value = `O jogo apresentou este erro automático ao iniciar: "${lastGameError}". Corrija silenciosamente mantendo tudo funcionando.`;
           sendMessage(false, false, true);
@@ -1114,10 +1288,21 @@ REGRAS:
 
     document.getElementById('screenshotBtn').onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return alert('Crie um jogo primeiro!'); previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TAKE_SCREENSHOT' }, '*'); };
     recordBtn.onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return alert('Crie um jogo primeiro!'); previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TOGGLE_RECORD' }, '*'); };
+
+    /* TELA CHEIA COMPATÍVEL COM IPHONE/SAFARI E ANDROID */
     document.getElementById('landscapeBtn').onclick = async () => {
       moreSheet.classList.remove('open');
-      try { if (!document.fullscreenElement) await previewFrame.requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); }
-      catch { alert('Ative a rotação automática no iPhone/Android e vire o celular deitado!'); }
+      previewView.classList.add('simulated-fullscreen');
+      try {
+        if (!document.fullscreenElement && previewView.requestFullscreen) {
+          await previewView.requestFullscreen();
+        }
+        await screen.orientation?.lock?.('landscape');
+      } catch {}
+    };
+    document.getElementById('exitFullscreenFab').onclick = () => {
+      previewView.classList.remove('simulated-fullscreen');
+      try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch {}
     };
 
     const cfgQuality = document.getElementById('cfgQuality'), cfgSpeed = document.getElementById('cfgSpeed'), cfgExposure = document.getElementById('cfgExposure'), cfgFps = document.getElementById('cfgFps');
@@ -1143,14 +1328,17 @@ REGRAS:
       dlBlob(file);
     };
 
-    function saveProjects() { try { localStorage.setItem('chatgpt_studio_projects', JSON.stringify(projects.slice(0, 18))); } catch {} renderHistory(); }
+    async function saveProjects() {
+      await dbSaveAll(projects);
+      renderHistory();
+    }
     function renderHistory() {
       historyList.innerHTML = '';
       projects.forEach(p => {
         const item = document.createElement('div'); item.className = 'history-item' + (p.id === activeProjectId ? ' active' : '');
         const span = document.createElement('span'); span.className = 'title'; span.textContent = p.title || 'Conversa';
         const del = document.createElement('button'); del.className = 'del'; del.textContent = '✕';
-        del.onclick = (e) => { e.stopPropagation(); projects = projects.filter(x => x.id !== p.id); if (activeProjectId === p.id) startNewProject(); saveProjects(); };
+        del.onclick = async (e) => { e.stopPropagation(); projects = projects.filter(x => x.id !== p.id); if (activeProjectId === p.id) startNewProject(); await saveProjects(); };
         item.append(span, del); item.onclick = () => { loadProject(p.id); closeSidebar(); };
         historyList.appendChild(item);
       });
@@ -1169,7 +1357,7 @@ REGRAS:
       chatContainer.innerHTML = ''; welcomeBox.style.display = 'none';
       conversation.forEach(m => {
         if (m.role === 'user') addUserBubble(m.parts[0].text);
-        else addAiBubble(stripCodeFromChat(m.parts[0].text, true), Boolean(extractHtmlBlock(m.parts[0].text)));
+        else addAiBubble(stripCodeFromChat(m.parts[0].text, true), Boolean(extractHtmlBlock(m.parts[0].text)), m.engineLabel || '');
       });
       if (currentHtml) { loadIntoPreview(currentHtml); codeView.textContent = currentHtml; }
       else { emptyStage.style.display = 'flex'; previewFrame.srcdoc = ''; }
@@ -1177,7 +1365,6 @@ REGRAS:
     }
     document.getElementById('newChatBtn').onclick = startNewProject;
     document.getElementById('topNewBtn').onclick = startNewProject;
-    renderHistory();
 
     function addUserBubble(text, imgUrl = '') {
       welcomeBox.style.display = 'none';
@@ -1188,7 +1375,7 @@ REGRAS:
       row.appendChild(b); chatContainer.appendChild(row); chatScroll.scrollTop = chatScroll.scrollHeight;
     }
 
-    function addAiBubble(initialText, withReadyCard = false) {
+    function addAiBubble(initialText, withReadyCard = false, engineLabel = '') {
       const row = document.createElement('div'); row.className = 'msg-row ai';
       const av = document.createElement('div'); av.className = 'ai-avatar'; av.textContent = '✨';
       const wrap = document.createElement('div'); wrap.className = 'ai-wrap';
@@ -1199,10 +1386,14 @@ REGRAS:
         if (window.speechSynthesis && window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); speakBtn.textContent = '🔊 Ouvir'; }
         else { speakBtn.textContent = '⏹️ Parar'; speakText(content.textContent, true, () => { speakBtn.textContent = '🔊 Ouvir'; }); }
       };
-      actions.appendChild(speakBtn); wrap.append(content, actions); row.append(av, wrap); chatContainer.appendChild(row);
+      const brainTag = document.createElement('span');
+      brainTag.className = 'brain-tag';
+      brainTag.textContent = engineLabel ? `⚡ ${engineLabel}` : '⚡ Roteador Autônomo';
+      actions.append(speakBtn, brainTag);
+      wrap.append(content, actions); row.append(av, wrap); chatContainer.appendChild(row);
       if (withReadyCard) attachPlayCard(wrap, 'ready');
       chatScroll.scrollTop = chatScroll.scrollHeight;
-      return { content, wrap };
+      return { content, wrap, brainTag };
     }
 
     function attachPlayCard(wrapContainer, state) {
@@ -1211,6 +1402,18 @@ REGRAS:
       if (state === 'ready') card.innerHTML = `<div><strong>Jogo / Projeto Pronto</strong><span>Toque para jogar na aba Jogar</span></div><button class="play-pill" onclick="switchMainTab('preview')">▶️ Jogar</button>`;
       else if (state === 'truncated') card.innerHTML = `<div><strong>Código interrompido</strong><span>Toque para continuar</span></div><button class="play-pill" style="background:var(--amber);color:#000;" onclick="continueTruncatedCode()">⏩ Continuar</button>`;
       else card.innerHTML = `<div><strong>Construindo projeto...</strong><span>Gerando gráficos 3D e controles</span></div>`;
+    }
+
+    /* DESTRAVA VOZ NO SAFARI/IOS NO PRIMEIRO TOQUE */
+    let speechUnlocked = false;
+    function unlockSpeechIOS() {
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+        speechUnlocked = true;
+      } catch {}
     }
 
     let cachedVoices = [];
@@ -1223,7 +1426,7 @@ REGRAS:
       if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     }
     ttsToggle.addEventListener('change', syncVoiceToggleUI);
-    quickVoiceBtn.onclick = () => { ttsToggle.checked = !ttsToggle.checked; syncVoiceToggleUI(); };
+    quickVoiceBtn.onclick = () => { unlockSpeechIOS(); ttsToggle.checked = !ttsToggle.checked; syncVoiceToggleUI(); };
     syncVoiceToggleUI();
 
     function cleanTextForSpeech(raw) {
@@ -1268,7 +1471,7 @@ REGRAS:
         if (promptInput.value.trim().length > 1 && !isBusy) setTimeout(() => { if (!isBusy && promptInput.value.trim()) sendMessage(false); }, 220);
       };
       recognition.onerror = () => { isRecording = false; micBtn.classList.remove('recording'); promptInput.placeholder = 'Peça um jogo 3D ou converse...'; };
-      micBtn.onclick = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); isRecording ? recognition.stop() : recognition.start(); };
+      micBtn.onclick = () => { unlockSpeechIOS(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); isRecording ? recognition.stop() : recognition.start(); };
     } else micBtn.onclick = () => alert('No iPhone, use o microfone do próprio teclado do iOS (canto inferior direito).');
 
     const voiceCallOverlay = document.getElementById('voiceCallOverlay'), voiceOrb = document.getElementById('voiceOrb'), voiceCallStatus = document.getElementById('voiceCallStatus'), voiceCallCaption = document.getElementById('voiceCallCaption'), callMuteBtn = document.getElementById('callMuteBtn');
@@ -1299,8 +1502,8 @@ REGRAS:
       try { callRec.start(); } catch {}
     }
 
-    openCallBtn.onclick = () => { callActive = true; callMuted = false; callMuteBtn.textContent = '🎤'; voiceCallOverlay.classList.add('open'); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); startCallListening(); };
-    voiceOrb.onclick = () => { if (!callActive) return; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (!isBusy) startCallListening(); };
+    openCallBtn.onclick = () => { unlockSpeechIOS(); callActive = true; callMuted = false; callMuteBtn.textContent = '🎤'; voiceCallOverlay.classList.add('open'); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); startCallListening(); };
+    voiceOrb.onclick = () => { unlockSpeechIOS(); if (!callActive) return; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (!isBusy) startCallListening(); };
     callMuteBtn.onclick = () => { callMuted = !callMuted; callMuteBtn.textContent = callMuted ? '🔇' : '🎤'; if (callMuted) { try { callRec?.abort(); } catch {} setOrbState('', 'Mutado', 'Toque no microfone para voltar.'); } else startCallListening(); };
     document.getElementById('endCallBtn').onclick = () => { callActive = false; try { callRec?.abort(); } catch {} if ('speechSynthesis' in window) window.speechSynthesis.cancel(); voiceCallOverlay.classList.remove('open'); };
 
@@ -1326,78 +1529,14 @@ REGRAS:
       return text;
     }
 
-    function commitProjectUpdate(userPrompt, html) {
+    async function commitProjectUpdate(userPrompt, html) {
       if (!activeProjectId) {
         activeProjectId = 'proj_' + Date.now();
-        projects.unshift({ id: activeProjectId, title: userPrompt.slice(0, 32), conversation: [], html: '', thumb: '' });
+        projects.unshift({ id: activeProjectId, title: userPrompt.slice(0, 32), conversation: [], html: '', thumb: '', updatedAt: Date.now() });
       }
       const p = projects.find(x => x.id === activeProjectId);
-      if (p) { p.conversation = conversation; if (html) p.html = html; }
-      saveProjects();
-    }
-
-    async function streamGemini(apiKey, model, sysPrompt, apiContents, onChunk) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ system_instruction: { parts: [{ text: sysPrompt }] }, contents: apiContents, generationConfig: { temperature: 0.65, maxOutputTokens: 8192 } })
-      });
-      if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
-      const reader = res.body.getReader(), decoder = new TextDecoder('utf-8');
-      let buffer = '', fullText = '';
-      while (true) {
-        const { value, done } = await reader.read(); if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n'); buffer = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data:')) continue;
-          const j = line.slice(5).trim(); if (!j || j === '[DONE]') continue;
-          try { const data = JSON.parse(j); for (const part of (data?.candidates?.[0]?.content?.parts || [])) { if (part.thought || !part.text) continue; fullText += part.text; onChunk(fullText); } } catch {}
-        }
-      }
-      return fullText;
-    }
-
-    async function streamOpenAICompat(endpoint, apiKey, model, sysPrompt, apiContents, onChunk) {
-      const messages = [{ role: 'system', content: sysPrompt }, ...apiContents.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts.find(p => p.text)?.text || '' }))];
-      const res = await fetch(endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-        body: JSON.stringify({ model, messages, stream: true, temperature: 0.65, max_tokens: 8192 })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-      const reader = res.body.getReader(), decoder = new TextDecoder('utf-8');
-      let buffer = '', fullText = '';
-      while (true) {
-        const { value, done } = await reader.read(); if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n'); buffer = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data:')) continue;
-          const j = line.slice(5).trim(); if (!j || j === '[DONE]') continue;
-          try { const d = JSON.parse(j)?.choices?.[0]?.delta?.content; if (d) { fullText += d; onChunk(fullText); } } catch {}
-        }
-      }
-      return fullText;
-    }
-
-    function getProviderChain() {
-      const k = getKeys(), choice = modelEl.value, chain = [];
-      if (choice === 'auto') {
-        if (k.gemini) chain.push({ name: 'Gemini 4 Hydrogen', type: 'gemini', key: k.gemini, model: 'gemini-4-hydrogen' });
-        if (k.gemini) chain.push({ name: 'Gemini 3.8 Flash', type: 'gemini', key: k.gemini, model: 'gemini-3.8-flash' });
-        if (k.openrouter) chain.push({ name: 'OpenRouter Free', type: 'openrouter', key: k.openrouter, model: 'openrouter/free' });
-        if (k.groq) chain.push({ name: 'Groq Qwen 3.8', type: 'groq', key: k.groq, model: 'qwen/qwen3.8-27b' });
-      } else if (choice.startsWith('gemini') && k.gemini) {
-        chain.push({ name: choice, type: 'gemini', key: k.gemini, model: choice });
-        if (k.openrouter) chain.push({ name: 'OpenRouter Free', type: 'openrouter', key: k.openrouter, model: 'openrouter/free' });
-        if (k.groq) chain.push({ name: 'Groq Qwen 3.8', type: 'groq', key: k.groq, model: 'qwen/qwen3.8-27b' });
-      } else if (choice === 'openrouter/free' && k.openrouter) {
-        chain.push({ name: 'OpenRouter Free', type: 'openrouter', key: k.openrouter, model: 'openrouter/free' });
-        if (k.gemini) chain.push({ name: 'Gemini 3.8 Flash', type: 'gemini', key: k.gemini, model: 'gemini-3.8-flash' });
-      } else if (choice === 'qwen/qwen3.8-27b' && k.groq) {
-        chain.push({ name: 'Groq Qwen 3.8', type: 'groq', key: k.groq, model: 'qwen/qwen3.8-27b' });
-        if (k.gemini) chain.push({ name: 'Gemini 3.8 Flash', type: 'gemini', key: k.gemini, model: 'gemini-3.8-flash' });
-      }
-      return chain;
+      if (p) { p.conversation = conversation; if (html) p.html = html; p.updatedAt = Date.now(); }
+      await saveProjects();
     }
 
     window.continueTruncatedCode = async () => {
@@ -1407,7 +1546,7 @@ REGRAS:
       await sendMessage(false, true);
     };
 
-    function getDemoTemplate(userLower) {
+    function getEmergencyFallbackBuild(userLower) {
       let weather = 'sunset';
       if (userLower.includes('chuva')) weather = 'rain';
       else if (userLower.includes('noite') || userLower.includes('espacial')) weather = 'night';
@@ -1416,55 +1555,30 @@ REGRAS:
       if (userLower.includes('site') || userLower.includes('página') || userLower.includes('pagina')) {
         return {
           msg: 'Criei um site gamer moderno e responsivo para você testar na aba Jogar!',
-          html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#090d16;color:#fff;text-align:center}header{padding:60px 20px;background:radial-gradient(circle at top,#10a37f44,#090d16 70%)}h1{font-size:clamp(28px,6vw,52px);margin-bottom:12px}p{color:#94a3b8;max-width:520px;margin:0 auto 24px}.btn{background:#10a37f;color:#fff;border:none;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:24px;max-width:900px;margin:0 auto}.card{background:#131a2a;border:1px solid #263147;padding:20px;border-radius:16px}</style></head><body><header><h1>NEXUS GAMING</h1><p>Seu portal gamer criado em segundos.</p><button class="btn" onclick="alert('Bem-vindo!')">ENTRAR NO CLÃ</button></header><section class="cards"><div class="card"><h3>🏆 Torneios</h3><p>Campeonatos mobile diários.</p></div><div class="card"><h3>🚀 Jogos 3D</h3><p>Rode direto no navegador.</p></div></section></body></html>`
+          html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#090d16;color:#fff;text-align:center}header{padding:60px 20px;background:radial-gradient(circle at top,#10a37f44,#090d16 70%)}h1{font-size:clamp(28px,6vw,52px);margin-bottom:12px}p{color:#94a3b8;max-width:520px;margin:0 auto 24px}.btn{background:#10a37f;color:#fff;border:none;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:24px;max-width:900px;margin:0 auto}.card{background:#131a2a;border:1px solid #263147;padding:20px;border-radius:16px}</style></head><body><header><h1>NEXUS GAMING</h1><p>Seu portal gamer criado automaticamente.</p><button class="btn" onclick="alert('Bem-vindo!')">ENTRAR NO CLÃ</button></header><section class="cards"><div class="card"><h3>🏆 Torneios</h3><p>Campeonatos mobile diários.</p></div><div class="card"><h3>🚀 Jogos 3D</h3><p>Rode direto no navegador.</p></div></section></body></html>`
         };
       }
       const mode = (userLower.includes('corrida') || userLower.includes('carro')) ? 'car' : (userLower.includes('avião') || userLower.includes('aviao') || userLower.includes('aéreo') || userLower.includes('nave')) ? 'plane' : 'hero';
       const labels = { car: 'CIDADE TURBO 3D', plane: 'COMBATE AÉREO 3D', hero: 'ILHA AVENTURA 3D' };
       const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}<\/script><style>body{margin:0;overflow:hidden;background:#03060f;font-family:system-ui,sans-serif;color:#fff;user-select:none;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:700;z-index:50}.pill{background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:999px;pointer-events:auto;color:#fff;cursor:pointer}#overlay{position:fixed;inset:0;background:rgba(3,6,15,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:60}button.play{background:#10a37f;color:#fff;border:none;padding:14px 28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer}.act{position:fixed;bottom:34px;right:20px;width:76px;height:76px;border-radius:50%;background:rgba(16,163,127,.88);color:#fff;border:2px solid rgba(255,255,255,.3);font-weight:800;font-size:13px;z-index:50;touch-action:none}</style></head><body><div id="hud"><div class="pill">💎 <span id="sc">0</span></div><div style="display:flex;gap:6px;">${mode==='car'?'<button class="pill" id="gyroBtn">📱 Volante</button>':''}<button class="pill" id="muteBtn">🔊 Música</button></div></div><div id="overlay"><h1 style="font-size:25px;margin-bottom:10px;">${labels[mode]}</h1><p style="color:#cbd5e1;margin-bottom:20px;font-size:14px;">Joystick esquerdo + arraste na direita para girar a câmera!</p><button class="play" id="startBtn">JOGAR AGORA</button></div><button class="act" id="actBtn">${mode==='hero'?'⬆️<br>PULAR':'🚀<br>TURBO'}</button><script type="module">import * as THREE from 'three';import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';let actx=null,muted=false,playing=false,actionOn=false,gyroTilt=0,useGyro=false;function playNote(f,d=0.14,t='triangle',v=0.06){if(muted||!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}const arp=[146.8,174.6,220,261.6];let st=0;setInterval(()=>{if(playing&&actx)playNote(arp[st++%arp.length],0.19,'sawtooth',0.028);},240);const scene=new THREE.Scene();window.STUDIO_ENGINE?.setWeather(THREE,scene,'${mode==='car'?'rain':weather}');const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,180);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);window.STUDIO_ENGINE?.bindRenderer(renderer);scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(18,30,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun,new THREE.HemisphereLight(0x93c5fd,0x0f172a,0.75));let floorMat=new THREE.MeshStandardMaterial({color:'${mode==='hero'?'#166534':'#111827'}',roughness:0.8});if(window.STUDIO_TEXTURES){const l=new THREE.TextureLoader(),m=l.load(window.STUDIO_TEXTURES.albedo),n=l.load(window.STUDIO_TEXTURES.normal),r=l.load(window.STUDIO_TEXTURES.roughness);[m,n,r].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);});m.colorSpace=THREE.SRGBColorSpace;floorMat=new THREE.MeshStandardMaterial({map:m,normalMap:n,roughnessMap:r,roughness:0.8});}const ground=new THREE.Mesh(new THREE.CylinderGeometry(28,32,3,32),floorMat);ground.position.y=-1.5;ground.receiveShadow=true;scene.add(ground);if(window.STUDIO_ENGINE){scene.add(window.STUDIO_ENGINE.createWater(THREE,180,-0.6));for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;const obj=i%2===0?window.STUDIO_ENGINE.createTree(THREE):window.STUDIO_ENGINE.createBuilding(THREE,3,7,3);obj.position.set(Math.cos(a)*22,0,Math.sin(a)*22);scene.add(obj);}}const player=window.STUDIO_ENGINE?('${mode}'==='car'?window.STUDIO_ENGINE.createCar(THREE,0x10a37f):'${mode}'==='plane'?window.STUDIO_ENGINE.createPlane(THREE,0x38bdf8):window.STUDIO_ENGINE.createHero(THREE,0x10a37f)):new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x10a37f}));if('${mode}'==='plane')player.position.y=4;scene.add(player);let joy={x:0,y:0,strength:0},camYaw=0,camPitch=0.35,vy=0,grounded=true,score=0;window.STUDIO_ENGINE?.createJoystick(j=>{joy=j;});window.STUDIO_ENGINE?.createTouchLook((dx,dy)=>{camYaw-=dx;camPitch=Math.max(0.1,Math.min(1.1,camPitch+dy));});const act=document.getElementById('actBtn');act.addEventListener('pointerdown',()=>{actionOn=true;if('${mode}'==='hero'&&grounded){vy=0.28;grounded=false;playNote(380,0.15);window.STUDIO_ENGINE?.vibrate(20);}});act.addEventListener('pointerup',()=>actionOn=false);act.addEventListener('pointercancel',()=>actionOn=false);const gb=document.getElementById('gyroBtn');if(gb)gb.onclick=()=>{useGyro=!useGyro;gb.textContent=useGyro?'📱 Volante ON':'📱 Volante';if(useGyro)window.STUDIO_ENGINE?.enableGyro(t=>{gyroTilt=t;});};const gems=[],gemMat=new THREE.MeshPhysicalMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:1.3,roughness:0.1});function spawnGem(){const g=new THREE.Mesh(new THREE.OctahedronGeometry(0.75,0),gemMat);g.position.set((Math.random()-0.5)*36,'${mode}'==='plane'?4:1.2,(Math.random()-0.5)*36);g.castShadow=true;scene.add(g);gems.push(g);}for(let i=0;i<9;i++)spawnGem();const k={};addEventListener('keydown',e=>{k[e.key]=1;if(e.key===' ')actionOn=true;});addEventListener('keyup',e=>{k[e.key]=0;if(e.key===' ')actionOn=false;});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});document.getElementById('startBtn').onclick=()=>{actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();playing=true;document.getElementById('overlay').style.display='none';};document.getElementById('muteBtn').onclick=()=>{muted=!muted;document.getElementById('muteBtn').textContent=muted?'🔇 Mudo':'🔊 Música';};function loop(){requestAnimationFrame(loop);const t=performance.now()*0.001,spd=window.STUDIO_ENGINE?window.STUDIO_ENGINE.config.speed:1;if(playing){let mx=0,mz=0;if(joy.strength>0.08){mx=joy.x;mz=joy.y;}else{mx=(k.ArrowRight||k.d?1:0)-(k.ArrowLeft||k.a?1:0);mz=(k.ArrowDown||k.s?1:0)-(k.ArrowUp||k.w?1:0);}if(useGyro&&Math.abs(gyroTilt)>0.08)mx=gyroTilt;const sin=Math.sin(camYaw),cos=Math.cos(camYaw),wx=mx*cos+mz*sin,wz=mz*cos-mx*sin,mag=Math.min(1,Math.hypot(wx,wz)),boost=(actionOn&&'${mode}'!=='hero')?1.7:1.0;if(mag>0.05){player.rotation.y=Math.atan2(-wx,-wz);player.position.x=Math.max(-24,Math.min(24,player.position.x+wx*0.22*spd*boost));player.position.z=Math.max(-24,Math.min(24,player.position.z+wz*0.22*spd*boost));}if('${mode}'==='hero'){window.STUDIO_ENGINE?.animateHero(player,mag,t);player.position.y+=vy;if(player.position.y>0)vy-=0.015;else{player.position.y=0;vy=0;grounded=true;}}else if(player.userData.wheels){player.userData.wheels.forEach(w=>w.rotation.x+=mag*0.25*boost);}gems.forEach((g,i)=>{g.rotation.y+=0.04;if(g.position.distanceTo(player.position)<2.3){window.STUDIO_ENGINE?.createExplosion(THREE,scene,g.position,0x38bdf8);scene.remove(g);gems.splice(i,1);spawnGem();score+=10;document.getElementById('sc').textContent=score;playNote(720,0.14,'sine',0.12);window.STUDIO_ENGINE?.vibrate(25);}});}const dist=9.5;camera.position.lerp(new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,player.position.y+2+Math.sin(camPitch)*dist,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*dist),0.12);camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);renderer.render(scene,camera);}loop();<\/script></body></html>`;
-      return { msg: `Criei o ${labels[mode]}! Arraste o dedo no lado direito para girar a câmera. Para liberar toda a minha inteligência, toque em Conectar chave grátis!`, html };
-    }
-
-    async function runSmartDemoMode(userText, aiUi, fromCall) {
-      const lower = userText.toLowerCase();
-      const wantsCreation = /(crie|faz|fazer|gera|gerar|jogo|game|site|página|pagina|corrida|nave|floresta|ilha|avião|aviao|3d|app)/.test(lower);
-      if (!wantsCreation) {
-        let reply = 'Estou no modo demonstração porque ainda não há uma chave de IA salva. Abra o menu à esquerda e toque em Chaves IA Grátis para liberar toda a minha inteligência!';
-        if (/^(oi|olá|ola|bom dia|boa tarde|boa noite|e aí|eae|tudo bem)/.test(lower)) reply = 'Olá! Tudo ótimo! Toque no botão mais para desenhar ou peça um jogo 3D agora mesmo.';
-        aiUi.content.textContent = reply; conversation.push({ role: 'model', parts: [{ text: reply }] }); commitProjectUpdate(userText, '');
-        if (fromCall) { setOrbState('speaking', 'Respondendo...', reply); speakText(reply, true, () => { if (callActive && !callMuted) startCallListening(); }); } else speakText(reply);
-        return;
-      }
-      const demo = getDemoTemplate(lower);
-      attachPlayCard(aiUi.wrap, 'loading');
-      await new Promise(r => setTimeout(r, 400));
-      pushVersion(currentHtml); currentHtml = demo.html; codeView.textContent = demo.html;
-      loadIntoPreview(demo.html); previewDot.style.display = 'inline-block';
-      conversation.push({ role: 'model', parts: [{ text: demo.msg + '\n\n\x60\x60\x60html\n' + demo.html + '\n\x60\x60\x60' }] });
-      commitProjectUpdate(userText, demo.html); aiUi.content.textContent = demo.msg; attachPlayCard(aiUi.wrap, 'ready');
-      if (fromCall) { setOrbState('speaking', 'Respondendo...', demo.msg); speakText(demo.msg, true, () => { if (callActive && !callMuted) startCallListening(); }); }
-      else { speakText(demo.msg); if (autoOpenToggle.checked) switchMainTab('preview'); }
+      return { msg: `Criei o ${labels[mode]} para você jogar agora! Arraste o dedo no lado direito da tela para girar a câmera.`, html };
     }
 
     async function sendMessage(fromCall = false, isContinuation = false, isAutoHeal = false) {
       const text = promptInput.value.trim();
       if (!text || isBusy) return;
+      unlockSpeechIOS();
       isBusy = true; promptInput.value = ''; syncSendButton();
       if (!isContinuation && !isAutoHeal) autoHealUsedForTurn = false;
       const visionSnap = attachedVisionImage;
       if (!isContinuation && !isAutoHeal) addUserBubble(text, visionSnap ? visionSnap.dataUrl : '');
-      const aiUi = addAiBubble(isAutoHeal ? 'Corrigindo automaticamente...' : isContinuation ? 'Finalizando o código...' : 'Pensando...', false);
+      const aiUi = addAiBubble(isAutoHeal ? 'Corrigindo automaticamente...' : isContinuation ? 'Finalizando o código...' : 'Escolhendo o melhor motor de IA...', false);
       conversation.push({ role: 'user', parts: [{ text }] });
 
-      const chain = getProviderChain();
-      if (chain.length === 0) {
-        attachedVisionImage = null; attachedVisionPill.style.display = 'none'; updateAttachedRow();
-        await runSmartDemoMode(text, aiUi, fromCall);
-        isBusy = false; return;
-      }
-
       let promptForModel = text;
-      if (!isContinuation && currentHtml && conversation.length > 2) promptForModel += `\n\n[CÓDIGO ATUAL DO PROJETO:\n\x60\x60\x60html\n${currentHtml}\n\x60\x60\x60\n]`;
+      if (!isContinuation && currentHtml && conversation.length > 2) {
+        promptForModel += `\n\n[CÓDIGO ATUAL DO PROJETO:\n\x60\x60\x60html\n${currentHtml}\n\x60\x60\x60\n]`;
+      }
       if (attachedTextures) promptForModel += '\n[Textura PBR disponível em window.STUDIO_TEXTURES ({ albedo, normal, roughness }).]';
       if (attachedCodeFile) promptForModel += `\n[Arquivo "${attachedCodeFile.name}":\n${attachedCodeFile.content}\n]`;
 
@@ -1472,30 +1586,32 @@ REGRAS:
       if (visionSnap) userParts.push({ inlineData: { mimeType: 'image/jpeg', data: visionSnap.base64 } });
       attachedVisionImage = null; attachedVisionPill.style.display = 'none'; updateAttachedRow();
 
-      const apiContents = conversation.map((m, idx) => idx === conversation.length - 1 ? { role: 'user', parts: userParts } : m);
-      let fullText = '', usedProvider = '', lastErr = null;
       if (!isContinuation) codeView.textContent = '';
 
-      for (const provider of chain) {
-        try {
-          const onChunk = (partialFull) => {
+      try {
+        const result = await RIA_AUTONOMOUS_ROUTER.ask({
+          preference: modelEl.value,
+          systemPrompt: SYSTEM_PROMPT,
+          conversation,
+          latestUserParts: userParts,
+          hasCurrentCode: Boolean(currentHtml),
+          onSwitchEngine: (engine) => {
+            aiUi.brainTag.textContent = `⚡ ${engine.label}`;
+            activeBrainLabel.textContent = `Ativo agora: ${engine.label}`;
+          },
+          onChunk: (partialFull) => {
             aiUi.content.textContent = stripCodeFromChat(partialFull, false);
             if (partialFull.includes('\x60\x60\x60')) attachPlayCard(aiUi.wrap, 'loading');
             const partialCode = extractHtmlBlock(partialFull);
             if (partialCode) codeView.textContent = isContinuation ? incompleteCodeBuffer + '\n' + partialCode : partialCode;
             chatScroll.scrollTop = chatScroll.scrollHeight;
-          };
-          if (provider.type === 'gemini') fullText = await streamGemini(provider.key, provider.model, SYSTEM_PROMPT, apiContents, onChunk);
-          else if (provider.type === 'openrouter') fullText = await streamOpenAICompat('https://openrouter.ai/api/v1/chat/completions', provider.key, provider.model, SYSTEM_PROMPT, apiContents, onChunk);
-          else if (provider.type === 'groq') fullText = await streamOpenAICompat('https://api.groq.com/openai/v1/chat/completions', provider.key, provider.model, SYSTEM_PROMPT, apiContents, onChunk);
-          usedProvider = provider.name; break;
-        } catch (err) { lastErr = err; }
-      }
+          }
+        });
 
-      try {
-        if (!usedProvider) throw lastErr || new Error('Nenhum provedor respondeu.');
+        const fullText = result.text;
+        const usedEngineLabel = result.engine.label;
         const mergedText = isContinuation ? (incompleteCodeBuffer + '\n' + fullText.replace(/^\x60\x60\x60html/i, '')) : fullText;
-        conversation.push({ role: 'model', parts: [{ text: mergedText }] });
+        conversation.push({ role: 'model', parts: [{ text: mergedText }], engineLabel: usedEngineLabel });
 
         if (isHtmlTruncated(mergedText)) {
           incompleteCodeBuffer = mergedText;
@@ -1516,24 +1632,43 @@ REGRAS:
           loadIntoPreview(finalHtml); previewDot.style.display = 'inline-block';
           const summary = stripCodeFromChat(mergedText, true);
           aiUi.content.textContent = summary; attachPlayCard(aiUi.wrap, 'ready');
-          commitProjectUpdate(text, finalHtml);
+          await commitProjectUpdate(text, finalHtml);
           if (fromCall) { setOrbState('speaking', 'Respondendo...', summary); speakText(summary, true, () => { if (callActive && !callMuted) startCallListening(); }); }
           else { speakText(summary); if (autoOpenToggle.checked && !isAutoHeal) switchMainTab('preview'); }
         } else {
-          aiUi.content.textContent = mergedText; commitProjectUpdate(text, '');
+          aiUi.content.textContent = mergedText; await commitProjectUpdate(text, '');
           if (fromCall) { setOrbState('speaking', 'Respondendo...', cleanTextForSpeech(mergedText)); speakText(mergedText, true, () => { if (callActive && !callMuted) startCallListening(); }); }
           else speakText(mergedText);
         }
       } catch (err) {
-        const errMsg = 'Erro ao responder: ' + err.message;
-        aiUi.content.textContent = errMsg; conversation.pop();
-        if (fromCall) setOrbState('', 'Erro', errMsg);
+        // Fallback local de emergência caso a rede oscile totalmente
+        const lower = text.toLowerCase();
+        const wantsCreation = /(crie|criar|faz|fazer|gera|gerar|jogo|game|site|página|pagina|corrida|nave|floresta|ilha|avião|aviao|3d|app)/.test(lower);
+        if (wantsCreation) {
+          const fb = getEmergencyFallbackBuild(lower);
+          pushVersion(currentHtml); currentHtml = fb.html; codeView.textContent = fb.html;
+          loadIntoPreview(fb.html); previewDot.style.display = 'inline-block';
+          aiUi.brainTag.textContent = '⚡ Motor Local 3D';
+          aiUi.content.textContent = fb.msg;
+          attachPlayCard(aiUi.wrap, 'ready');
+          conversation.push({ role: 'model', parts: [{ text: fb.msg + '\n\n\x60\x60\x60html\n' + fb.html + '\n\x60\x60\x60' }], engineLabel: 'Motor Local 3D' });
+          await commitProjectUpdate(text, fb.html);
+          if (autoOpenToggle.checked) switchMainTab('preview');
+        } else {
+          const errMsg = 'Os servidores externos oscilaram agora. Tente mandar sua mensagem novamente em alguns segundos.';
+          aiUi.content.textContent = errMsg;
+          conversation.pop();
+          if (fromCall) setOrbState('', 'Reconectando', errMsg);
+        }
       } finally { isBusy = false; }
     }
 
     sendBtn.onclick = () => sendMessage(false);
     promptInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(false); } });
 
+    /* ==========================================================================
+       3. ESTÚDIO DE TEXTURAS PBR 3D (CARREGAMENTO SEGURO VIA IMAGE)
+       ========================================================================== */
     const studioModal = document.getElementById('studioModal');
     document.getElementById('closeStudioBtn').onclick = () => studioModal.classList.remove('open');
     const albedoCanvas = document.getElementById('albedoCanvas'), normalCanvas = document.getElementById('normalCanvas'), roughnessCanvas = document.getElementById('roughnessCanvas');
@@ -1609,15 +1744,20 @@ REGRAS:
 
     document.getElementById('shapeSphereBtn').onclick = () => { pbrMesh.geometry.dispose(); pbrMesh.geometry = new THREE.SphereGeometry(1, 48, 48); };
     document.getElementById('shapeCubeBtn').onclick = () => { pbrMesh.geometry.dispose(); pbrMesh.geometry = new THREE.BoxGeometry(1.4, 1.4, 1.4); };
-    document.getElementById('genAiImgBtn').onclick = async () => {
+    document.getElementById('genAiImgBtn').onclick = () => {
       const p = document.getElementById('imgPrompt').value.trim(); if (!p) return;
       studioStatus.textContent = 'Gerando textura...';
-      try {
-        const res = await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(p + ', seamless texture, 4k')}?width=512&height=512&model=flux&nologo=true&seed=${Math.floor(Math.random()*99999)}`);
-        if (!res.ok) throw new Error();
-        const bmp = await createImageBitmap(await res.blob());
-        sCtx.drawImage(bmp, 0, 0, 512, 512); processPBRMaps(); studioStatus.textContent = 'Textura pronta!';
-      } catch { studioStatus.textContent = 'Use um desenho na lousa, foto ou texturas instantâneas.'; }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        sCtx.drawImage(img, 0, 0, 512, 512);
+        processPBRMaps();
+        studioStatus.textContent = 'Textura pronta!';
+      };
+      img.onerror = () => {
+        studioStatus.textContent = 'Use um desenho na lousa, foto ou texturas instantâneas.';
+      };
+      img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(p + ', seamless texture, 4k')}?width=512&height=512&model=flux&nologo=true&seed=${Math.floor(Math.random()*99999)}`;
     };
     document.querySelectorAll('.proc-btn').forEach(b => b.onclick = () => generateProceduralBase(b.dataset.type));
     normalStrengthEl.oninput = processPBRMaps; contrastStrengthEl.oninput = processPBRMaps;
