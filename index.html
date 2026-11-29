@@ -106,6 +106,9 @@
       width: 100%; min-height: 38px; background: var(--bg); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; font-size: 13px;
     }
+    .footer-field-label {
+      font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: -4px;
+    }
     .toggle-row { display: flex; align-items: center; justify-content: space-between; color: var(--text); min-height: 28px; }
     .toggle-row input { width: 18px; height: 18px; accent-color: var(--green); }
 
@@ -197,11 +200,13 @@
     .ai-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .ai-content { font-size: 15.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
-    .ai-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ai-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .mini-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
       border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
     }
+    .mini-btn:active { background: var(--card); color: #fff; }
     .brain-tag {
       font-size: 11px; color: #6ee7b7; background: rgba(16, 163, 127, 0.14);
       border: 1px solid rgba(16, 163, 127, 0.3); border-radius: 999px; padding: 3px 9px;
@@ -335,7 +340,7 @@
       padding: 36px 24px calc(30px + env(safe-area-inset-bottom)); text-align: center;
     }
     #voiceCallOverlay.open { display: flex; }
-    .voice-orb-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+    .voice-orb-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
     .voice-orb {
       width: 170px; height: 170px; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #6ee7b7, #10a37f 55%, #064e3b);
@@ -348,6 +353,10 @@
     @keyframes orbSpeak { 0% { transform: scale(0.96); } 100% { transform: scale(1.12); } }
     .voice-status { font-size: 20px; font-weight: 700; color: #fff; }
     .voice-caption { font-size: 14.5px; color: #cbd5e1; max-width: 340px; min-height: 44px; line-height: 1.45; }
+    .voice-sub-select {
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; outline: none; max-width: 280px;
+    }
     .voice-controls { display: flex; gap: 18px; }
     .v-btn { width: 58px; height: 58px; border-radius: 50%; border: none; font-size: 22px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); color: #fff; }
     .v-btn.end { background: var(--red); }
@@ -632,6 +641,7 @@
     <div class="history-label">Histórico</div>
     <div class="history-list" id="historyList"></div>
     <div class="side-footer">
+      <div class="footer-field-label">Cérebro / IA</div>
       <select id="modelSelect">
         <option value="auto">🧠 Autônomo (Escolhe a melhor IA sozinho)</option>
         <option value="codex">💻 Foco Código (Codex / Qwen-Coder)</option>
@@ -639,6 +649,19 @@
         <option value="gemini">✨ Foco Gemini (Google)</option>
         <option value="claude">🎭 Foco Claude (Anthropic)</option>
       </select>
+
+      <div class="footer-field-label">Estilo de Voz (Feminino / Masculino)</div>
+      <select id="voiceGenderSelect">
+        <option value="female">👩 Voz Feminina</option>
+        <option value="male">👨 Voz Masculina</option>
+        <option value="auto">🎛️ Automática do Sistema</option>
+      </select>
+
+      <div class="footer-field-label">Voz Específica</div>
+      <select id="voiceSpecificSelect">
+        <option value="">Padrão do estilo escolhido</option>
+      </select>
+
       <label class="toggle-row"><span>🧠 Auto-corrigir erros</span><input type="checkbox" id="autoHealToggle" checked /></label>
       <label class="toggle-row"><span>🔊 Responder falando</span><input type="checkbox" id="ttsToggle" checked /></label>
       <label class="toggle-row"><span>🎮 Abrir jogo ao finalizar</span><input type="checkbox" id="autoOpenToggle" checked /></label>
@@ -806,9 +829,22 @@
   </div>
 
   <div id="voiceCallOverlay">
-    <div style="font-size:14px;color:#94a3b8;font-weight:600;">📞 Conversa por Voz</div>
-    <div class="voice-orb-wrap"><div class="voice-orb listening" id="voiceOrb"></div><div class="voice-status" id="voiceCallStatus">Estou ouvindo...</div><div class="voice-caption" id="voiceCallCaption">Fale naturalmente.</div></div>
-    <div class="voice-controls"><button class="v-btn" id="callMuteBtn">🎤</button><button class="v-btn end" id="endCallBtn">✕</button></div>
+    <div style="font-size:14px;color:#94a3b8;font-weight:600;">📞 Conversa por Voz Ao Vivo</div>
+    <div class="voice-orb-wrap">
+      <div class="voice-orb listening" id="voiceOrb"></div>
+      <div class="voice-status" id="voiceCallStatus">Estou ouvindo...</div>
+      <div class="voice-caption" id="voiceCallCaption">Fale naturalmente, como em uma ligação.</div>
+      <select class="voice-sub-select" id="callVoiceQuickSelect" title="Escolher voz">
+        <option value="female">👩 Voz Feminina</option>
+        <option value="male">👨 Voz Masculina</option>
+        <option value="auto">🎛️ Automática</option>
+      </select>
+    </div>
+    <div class="voice-controls">
+      <button class="v-btn" id="callInterruptBtn" title="Interromper fala">⏸️</button>
+      <button class="v-btn" id="callMuteBtn" title="Mutar microfone">🎤</button>
+      <button class="v-btn end" id="endCallBtn" title="Encerrar chamada">✕</button>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="installModal">
@@ -895,7 +931,6 @@
 
     /* ==========================================================================
        2. ROTEADOR AUTÔNOMO MULTI-IA EMBUTIDO (SEM CHAVE API MANUAL)
-       Alterna sozinho entre GPT, Gemini, Claude, Codex/Qwen e DeepSeek
        ========================================================================== */
     const RIA_AUTONOMOUS_ROUTER = {
       pool: [
@@ -923,7 +958,6 @@
         } else {
           ordered.sort((a, b) => (a.role === 'general' ? -1 : b.role === 'general' ? 1 : 0));
         }
-        // Coloca motores que falharam recentemente no final da fila automaticamente
         const now = Date.now();
         ordered.sort((a, b) => {
           const fa = (this.health[a.id] && now - this.health[a.id] < 45000) ? 1 : 0;
@@ -1038,7 +1072,7 @@
     const SYSTEM_PROMPT = `Você é R.iA, uma Inteligência Artificial sênior autônoma especialista em jogos 3D WebGL (Three.js), arquitetura web, áudio procedural e design mobile.
 
 REGRAS OBRIGATÓRIAS:
-1. Se o usuário estiver apenas conversando ou tirando dúvidas, responda em português natural e direto SEM gerar código HTML.
+1. Se o usuário estiver apenas conversando ou tirando dúvidas, responda em português natural, amigável e direto SEM gerar código HTML. Em chamadas de voz, seja fluido, claro e direto sem usar emojis nem símbolos.
 2. Se o usuário enviar uma IMAGEM ou DESENHO, analise-o e construa exatamente o jogo, site ou ajuste pedido.
 3. Quando criar ou modificar um jogo ou site:
    - Planeje regras, física, colisões justas, pontuação, vidas e controles de toque para celular antes de escrever.
@@ -1062,6 +1096,8 @@ REGRAS OBRIGATÓRIAS:
 
     const sidebar = document.getElementById('sidebar'), sidebarBackdrop = document.getElementById('sidebarBackdrop');
     const historyList = document.getElementById('historyList'), modelEl = document.getElementById('modelSelect');
+    const voiceGenderSelect = document.getElementById('voiceGenderSelect'), voiceSpecificSelect = document.getElementById('voiceSpecificSelect');
+    const callVoiceQuickSelect = document.getElementById('callVoiceQuickSelect');
     const activeBrainLabel = document.getElementById('activeBrainLabel');
     const autoHealToggle = document.getElementById('autoHealToggle'), ttsToggle = document.getElementById('ttsToggle'), autoOpenToggle = document.getElementById('autoOpenToggle');
     const quickVoiceBtn = document.getElementById('quickVoiceBtn');
@@ -1264,6 +1300,31 @@ REGRAS OBRIGATÓRIAS:
       const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click();
     }
 
+    async function shareTextContent(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) return;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'R.iA Autônoma', text });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Texto copiado para a área de transferência!');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        alert('Texto copiado!');
+      }
+    }
+
     window.addEventListener('message', (e) => {
       if (!e.data) return;
       if (e.data.type === 'STUDIO_GAME_ERROR') {
@@ -1289,7 +1350,6 @@ REGRAS OBRIGATÓRIAS:
     document.getElementById('screenshotBtn').onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return alert('Crie um jogo primeiro!'); previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TAKE_SCREENSHOT' }, '*'); };
     recordBtn.onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return alert('Crie um jogo primeiro!'); previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TOGGLE_RECORD' }, '*'); };
 
-    /* TELA CHEIA COMPATÍVEL COM IPHONE/SAFARI E ANDROID */
     document.getElementById('landscapeBtn').onclick = async () => {
       moreSheet.classList.remove('open');
       previewView.classList.add('simulated-fullscreen');
@@ -1381,15 +1441,27 @@ REGRAS OBRIGATÓRIAS:
       const wrap = document.createElement('div'); wrap.className = 'ai-wrap';
       const content = document.createElement('div'); content.className = 'ai-content'; content.textContent = initialText;
       const actions = document.createElement('div'); actions.className = 'ai-actions';
+
       const speakBtn = document.createElement('button'); speakBtn.className = 'mini-btn'; speakBtn.textContent = '🔊 Ouvir';
       speakBtn.onclick = () => {
-        if (window.speechSynthesis && window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); speakBtn.textContent = '🔊 Ouvir'; }
-        else { speakBtn.textContent = '⏹️ Parar'; speakText(content.textContent, true, () => { speakBtn.textContent = '🔊 Ouvir'; }); }
+        unlockSpeechIOS();
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          speakBtn.textContent = '🔊 Ouvir';
+        } else {
+          speakBtn.textContent = '⏹️ Parar';
+          speakText(content.textContent, true, () => { speakBtn.textContent = '🔊 Ouvir'; });
+        }
       };
+
+      const shareBtn = document.createElement('button'); shareBtn.className = 'mini-btn'; shareBtn.textContent = '📤 Compartilhar';
+      shareBtn.onclick = () => shareTextContent(content.textContent);
+
       const brainTag = document.createElement('span');
       brainTag.className = 'brain-tag';
       brainTag.textContent = engineLabel ? `⚡ ${engineLabel}` : '⚡ Roteador Autônomo';
-      actions.append(speakBtn, brainTag);
+
+      actions.append(speakBtn, shareBtn, brainTag);
       wrap.append(content, actions); row.append(av, wrap); chatContainer.appendChild(row);
       if (withReadyCard) attachPlayCard(wrap, 'ready');
       chatScroll.scrollTop = chatScroll.scrollHeight;
@@ -1404,7 +1476,9 @@ REGRAS OBRIGATÓRIAS:
       else card.innerHTML = `<div><strong>Construindo projeto...</strong><span>Gerando gráficos 3D e controles</span></div>`;
     }
 
-    /* DESTRAVA VOZ NO SAFARI/IOS NO PRIMEIRO TOQUE */
+    /* ==========================================================================
+       3. SISTEMA DE VOZ (FEMININA / MASCULINA / ESPECÍFICA) + CHAMADA AO VIVO
+       ========================================================================== */
     let speechUnlocked = false;
     function unlockSpeechIOS() {
       if (speechUnlocked || !('speechSynthesis' in window)) return;
@@ -1417,9 +1491,82 @@ REGRAS OBRIGATÓRIAS:
     }
 
     let cachedVoices = [];
-    function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || []; }
-    loadVoices();
-    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = loadVoices;
+    const FEMALE_HINTS = ['luciana', 'camila', 'fernanda', 'mariana', 'heloisa', 'vitoria', 'vitória', 'beatriz', 'paula', 'carolina', 'juliana', 'raquel', 'francisca', 'female', 'woman', 'google português do brasil', 'siri'];
+    const MALE_HINTS = ['felipe', 'daniel', 'ricardo', 'bruno', 'rafael', 'lucas', 'pedro', 'gabriel', 'mateus', 'henrique', 'andre', 'andré', 'joao', 'joão', 'male', 'man'];
+
+    function guessVoiceGender(voice) {
+      const name = (voice.name || '').toLowerCase();
+      if (MALE_HINTS.some(h => name.includes(h))) return 'male';
+      if (FEMALE_HINTS.some(h => name.includes(h))) return 'female';
+      return 'unknown';
+    }
+
+    function populateVoiceSelects() {
+      if (!('speechSynthesis' in window)) return;
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+      const ptVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      const pool = ptVoices.length ? ptVoices : cachedVoices;
+
+      const currentSelected = voiceSpecificSelect.value;
+      voiceSpecificSelect.innerHTML = '<option value="">Padrão do estilo escolhido</option>';
+      pool.forEach((v, idx) => {
+        const g = guessVoiceGender(v);
+        const badge = g === 'female' ? '👩' : g === 'male' ? '👨' : '🎙️';
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${badge} ${v.name} (${v.lang || 'pt-BR'})`;
+        if (!opt.value) opt.value = String(idx);
+        voiceSpecificSelect.appendChild(opt);
+      });
+      if (currentSelected) voiceSpecificSelect.value = currentSelected;
+    }
+
+    populateVoiceSelects();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoiceSelects;
+    }
+
+    voiceGenderSelect.addEventListener('change', () => {
+      callVoiceQuickSelect.value = voiceGenderSelect.value;
+      voiceSpecificSelect.value = '';
+    });
+    callVoiceQuickSelect.addEventListener('change', () => {
+      voiceGenderSelect.value = callVoiceQuickSelect.value;
+      voiceSpecificSelect.value = '';
+    });
+
+    function pickBestVoice() {
+      if (!cachedVoices.length && 'speechSynthesis' in window) {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+      }
+      if (!cachedVoices.length) return { voice: null, pitch: 1.0, rate: 1.04 };
+
+      const specificName = voiceSpecificSelect.value;
+      if (specificName) {
+        const found = cachedVoices.find(v => v.name === specificName);
+        if (found) return { voice: found, pitch: 1.0, rate: 1.04 };
+      }
+
+      const ptBr = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().includes('pt-br'));
+      const ptAny = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      const candidates = ptBr.length ? ptBr : (ptAny.length ? ptAny : cachedVoices);
+      const genderPref = voiceGenderSelect.value || 'female';
+
+      if (genderPref === 'female') {
+        const fem = candidates.find(v => guessVoiceGender(v) === 'female');
+        if (fem) return { voice: fem, pitch: 1.08, rate: 1.05 };
+        return { voice: candidates[0] || null, pitch: 1.18, rate: 1.05 };
+      }
+
+      if (genderPref === 'male') {
+        const male = candidates.find(v => guessVoiceGender(v) === 'male');
+        if (male) return { voice: male, pitch: 0.92, rate: 1.02 };
+        const alt = candidates.find(v => guessVoiceGender(v) !== 'female') || candidates[candidates.length - 1] || null;
+        return { voice: alt, pitch: 0.78, rate: 1.0 };
+      }
+
+      return { voice: candidates[0] || null, pitch: 1.0, rate: 1.04 };
+    }
 
     function syncVoiceToggleUI() {
       const on = ttsToggle.checked; quickVoiceBtn.textContent = on ? '🔊' : '🔇'; quickVoiceBtn.classList.toggle('voice-on', on);
@@ -1438,16 +1585,28 @@ REGRAS OBRIGATÓRIAS:
     function speakText(rawText, force = false, onDone = null) {
       if ((!ttsToggle.checked && !force) || !('speechSynthesis' in window)) { if (onDone) onDone(); return; }
       const clean = cleanTextForSpeech(rawText); if (!clean) { if (onDone) onDone(); return; }
-      window.speechSynthesis.cancel(); loadVoices();
-      const ptVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().includes('pt-br')) || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      window.speechSynthesis.cancel();
+      populateVoiceSelects();
+      const chosen = pickBestVoice();
       const chunks = clean.match(/[^.!?]+[.!?]*/g) || [clean];
       let doneCalled = false;
+      const finishOnce = () => {
+        if (!doneCalled) {
+          doneCalled = true;
+          if (onDone) onDone();
+        }
+      };
+
       chunks.forEach((chunk, idx) => {
         const t = chunk.trim(); if (!t) return;
-        const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; if (ptVoice) u.voice = ptVoice; u.rate = 1.05;
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = chosen.voice?.lang || 'pt-BR';
+        if (chosen.voice) u.voice = chosen.voice;
+        u.pitch = chosen.pitch;
+        u.rate = chosen.rate;
         if (idx === chunks.length - 1) {
-          u.onend = () => { if (!doneCalled) { doneCalled = true; if (onDone) onDone(); } };
-          u.onerror = () => { if (!doneCalled) { doneCalled = true; if (onDone) onDone(); } };
+          u.onend = finishOnce;
+          u.onerror = finishOnce;
         }
         window.speechSynthesis.speak(u);
       });
@@ -1474,38 +1633,127 @@ REGRAS OBRIGATÓRIAS:
       micBtn.onclick = () => { unlockSpeechIOS(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); isRecording ? recognition.stop() : recognition.start(); };
     } else micBtn.onclick = () => alert('No iPhone, use o microfone do próprio teclado do iOS (canto inferior direito).');
 
-    const voiceCallOverlay = document.getElementById('voiceCallOverlay'), voiceOrb = document.getElementById('voiceOrb'), voiceCallStatus = document.getElementById('voiceCallStatus'), voiceCallCaption = document.getElementById('voiceCallCaption'), callMuteBtn = document.getElementById('callMuteBtn');
-    let callActive = false, callMuted = false, callRec = null;
+    const voiceCallOverlay = document.getElementById('voiceCallOverlay'), voiceOrb = document.getElementById('voiceOrb'), voiceCallStatus = document.getElementById('voiceCallStatus'), voiceCallCaption = document.getElementById('voiceCallCaption'), callMuteBtn = document.getElementById('callMuteBtn'), callInterruptBtn = document.getElementById('callInterruptBtn');
+    let callActive = false, callMuted = false, callRec = null, callRestartTimer = null;
 
-    function setOrbState(state, status, caption) { voiceOrb.className = 'voice-orb ' + state; voiceCallStatus.textContent = status; if (caption !== undefined) voiceCallCaption.textContent = caption; }
-    function startCallListening() {
+    function setOrbState(state, status, caption) {
+      voiceOrb.className = 'voice-orb ' + state;
+      voiceCallStatus.textContent = status;
+      if (caption !== undefined) voiceCallCaption.textContent = caption;
+    }
+
+    function scheduleNextCallListen(delay = 350) {
+      clearTimeout(callRestartTimer);
       if (!callActive || callMuted || isBusy) return;
-      if (!SpeechRec) { setOrbState('', 'Use o ditado do teclado', 'O Safari bloqueou voz contínua. Use o microfone do teclado no chat.'); return; }
+      callRestartTimer = setTimeout(() => {
+        if (callActive && !callMuted && !isBusy) startCallListening();
+      }, delay);
+    }
+
+    function startCallListening() {
+      clearTimeout(callRestartTimer);
+      if (!callActive || callMuted || isBusy) return;
+      if (!SpeechRec) {
+        setOrbState('', 'Ditado do teclado', 'Seu navegador não permite chamada contínua. Fale pelo microfone do teclado no chat.');
+        return;
+      }
       try { if (callRec) callRec.abort(); } catch {}
-      callRec = new SpeechRec(); callRec.lang = 'pt-BR'; callRec.interimResults = true; callRec.continuous = false;
+      callRec = new SpeechRec();
+      callRec.lang = 'pt-BR';
+      callRec.interimResults = true;
+      callRec.continuous = false;
+      callRec.maxAlternatives = 1;
+
       let captured = '';
-      callRec.onstart = () => setOrbState('listening', 'Estou ouvindo...', 'Fale o que você quer criar ou conversar.');
+      let sentFromTurn = false;
+
+      callRec.onstart = () => {
+        setOrbState('listening', 'Estou ouvindo...', 'Pode falar naturalmente.');
+      };
+
       callRec.onresult = (e) => {
         let fin = '', inter = '';
         for (let i = 0; i < e.results.length; i++) {
           const p = e.results[i][0].transcript;
-          if (e.results[i].isFinal) { if (!fin.endsWith(p.trim() + ' ')) fin += p.trim() + ' '; } else inter = p;
+          if (e.results[i].isFinal) {
+            if (!fin.endsWith(p.trim() + ' ')) fin += p.trim() + ' ';
+          } else {
+            inter = p;
+          }
         }
-        captured = (fin + inter).trim(); if (captured) voiceCallCaption.textContent = '“' + captured + '”';
+        captured = (fin + inter).trim();
+        if (captured) voiceCallCaption.textContent = '“' + captured + '”';
       };
+
       callRec.onend = () => {
-        if (!callActive) return;
-        if (captured.length > 1 && !isBusy) { setOrbState('thinking', 'Pensando...', '“' + captured + '”'); promptInput.value = captured; sendMessage(true); }
-        else if (!isBusy) setOrbState('', 'Toque na esfera para falar', 'Toque na esfera verde quando quiser falar.');
+        if (!callActive || sentFromTurn) return;
+        if (captured.length > 1 && !isBusy) {
+          sentFromTurn = true;
+          setOrbState('thinking', 'Pensando...', '“' + captured + '”');
+          promptInput.value = captured;
+          sendMessage(true);
+        } else if (!isBusy && !callMuted) {
+          scheduleNextCallListen(250);
+        }
       };
-      callRec.onerror = () => { if (callActive && !isBusy) setOrbState('', 'Toque na esfera para falar', 'Toque na esfera verde para falar.'); };
-      try { callRec.start(); } catch {}
+
+      callRec.onerror = (ev) => {
+        if (!callActive || sentFromTurn) return;
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+          setOrbState('', 'Permissão de microfone negada', 'Ative o microfone nas configurações do navegador.');
+          return;
+        }
+        if (!callMuted && !isBusy) scheduleNextCallListen(650);
+      };
+
+      try { callRec.start(); } catch { scheduleNextCallListen(700); }
     }
 
-    openCallBtn.onclick = () => { unlockSpeechIOS(); callActive = true; callMuted = false; callMuteBtn.textContent = '🎤'; voiceCallOverlay.classList.add('open'); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); startCallListening(); };
-    voiceOrb.onclick = () => { unlockSpeechIOS(); if (!callActive) return; if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (!isBusy) startCallListening(); };
-    callMuteBtn.onclick = () => { callMuted = !callMuted; callMuteBtn.textContent = callMuted ? '🔇' : '🎤'; if (callMuted) { try { callRec?.abort(); } catch {} setOrbState('', 'Mutado', 'Toque no microfone para voltar.'); } else startCallListening(); };
-    document.getElementById('endCallBtn').onclick = () => { callActive = false; try { callRec?.abort(); } catch {} if ('speechSynthesis' in window) window.speechSynthesis.cancel(); voiceCallOverlay.classList.remove('open'); };
+    openCallBtn.onclick = () => {
+      unlockSpeechIOS();
+      callActive = true;
+      callMuted = false;
+      callMuteBtn.textContent = '🎤';
+      callVoiceQuickSelect.value = voiceGenderSelect.value;
+      voiceCallOverlay.classList.add('open');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setOrbState('speaking', 'Conectado', 'Oi! Pode falar comigo como em uma conversa normal.');
+      speakText('Oi! Pode falar comigo.', true, () => {
+        if (callActive && !callMuted) startCallListening();
+      });
+    };
+
+    callInterruptBtn.onclick = () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (callActive && !callMuted && !isBusy) startCallListening();
+    };
+
+    voiceOrb.onclick = () => {
+      unlockSpeechIOS();
+      if (!callActive) return;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (!isBusy) startCallListening();
+    };
+
+    callMuteBtn.onclick = () => {
+      callMuted = !callMuted;
+      callMuteBtn.textContent = callMuted ? '🔇' : '🎤';
+      if (callMuted) {
+        clearTimeout(callRestartTimer);
+        try { callRec?.abort(); } catch {}
+        setOrbState('', 'Microfone mutado', 'Toque no microfone para voltar a falar.');
+      } else {
+        startCallListening();
+      }
+    };
+
+    document.getElementById('endCallBtn').onclick = () => {
+      callActive = false;
+      clearTimeout(callRestartTimer);
+      try { callRec?.abort(); } catch {}
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      voiceCallOverlay.classList.remove('open');
+    };
 
     function extractHtmlBlock(text) {
       const fence = '\x60\x60\x60';
@@ -1633,15 +1881,23 @@ REGRAS OBRIGATÓRIAS:
           const summary = stripCodeFromChat(mergedText, true);
           aiUi.content.textContent = summary; attachPlayCard(aiUi.wrap, 'ready');
           await commitProjectUpdate(text, finalHtml);
-          if (fromCall) { setOrbState('speaking', 'Respondendo...', summary); speakText(summary, true, () => { if (callActive && !callMuted) startCallListening(); }); }
-          else { speakText(summary); if (autoOpenToggle.checked && !isAutoHeal) switchMainTab('preview'); }
+          if (fromCall) {
+            setOrbState('speaking', 'Respondendo...', summary);
+            speakText(summary, true, () => { if (callActive && !callMuted) startCallListening(); });
+          } else {
+            speakText(summary);
+            if (autoOpenToggle.checked && !isAutoHeal) switchMainTab('preview');
+          }
         } else {
           aiUi.content.textContent = mergedText; await commitProjectUpdate(text, '');
-          if (fromCall) { setOrbState('speaking', 'Respondendo...', cleanTextForSpeech(mergedText)); speakText(mergedText, true, () => { if (callActive && !callMuted) startCallListening(); }); }
-          else speakText(mergedText);
+          if (fromCall) {
+            setOrbState('speaking', 'Respondendo...', cleanTextForSpeech(mergedText));
+            speakText(mergedText, true, () => { if (callActive && !callMuted) startCallListening(); });
+          } else {
+            speakText(mergedText);
+          }
         }
       } catch (err) {
-        // Fallback local de emergência caso a rede oscile totalmente
         const lower = text.toLowerCase();
         const wantsCreation = /(crie|criar|faz|fazer|gera|gerar|jogo|game|site|página|pagina|corrida|nave|floresta|ilha|avião|aviao|3d|app)/.test(lower);
         if (wantsCreation) {
@@ -1658,16 +1914,24 @@ REGRAS OBRIGATÓRIAS:
           const errMsg = 'Os servidores externos oscilaram agora. Tente mandar sua mensagem novamente em alguns segundos.';
           aiUi.content.textContent = errMsg;
           conversation.pop();
-          if (fromCall) setOrbState('', 'Reconectando', errMsg);
+          if (fromCall) {
+            setOrbState('speaking', 'Ops...', errMsg);
+            speakText(errMsg, true, () => { if (callActive && !callMuted) startCallListening(); });
+          }
         }
-      } finally { isBusy = false; }
+      } finally {
+        isBusy = false;
+        if (fromCall && callActive && !callMuted && !window.speechSynthesis?.speaking) {
+          scheduleNextCallListen(350);
+        }
+      }
     }
 
     sendBtn.onclick = () => sendMessage(false);
     promptInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(false); } });
 
     /* ==========================================================================
-       3. ESTÚDIO DE TEXTURAS PBR 3D (CARREGAMENTO SEGURO VIA IMAGE)
+       4. ESTÚDIO DE TEXTURAS PBR 3D (CARREGAMENTO SEGURO VIA IMAGE)
        ========================================================================== */
     const studioModal = document.getElementById('studioModal');
     document.getElementById('closeStudioBtn').onclick = () => studioModal.classList.remove('open');
