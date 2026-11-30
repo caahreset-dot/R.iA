@@ -3,40 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#18181b" />
+  <meta name="theme-color" content="#141417" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="R.iA" />
   <title>R.iA</title>
-  <link id="pwaManifest" rel="manifest" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
   <style>
     :root {
-      --bg: #18181b;
-      --side: #111114;
-      --card: #242429;
-      --hover: #2c2c32;
+      --bg: #141417;
+      --side: #0e0e11;
+      --card: #1e1e24;
+      --hover: #27272f;
       --border: rgba(255, 255, 255, 0.08);
-      --text: #f4f4f5;
+      --text: #f4f4f6;
       --muted: #a1a1aa;
-      --accent: #e4e4e7;
-      --live: #10a37f;
-      --danger: #ef4444;
+      --accent: #ffffff;
+      --accent-ink: #111114;
+      --good: #10b981;
+      --bad: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -48,977 +35,297 @@
     }
 
     .ico {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      stroke-width: 1.75;
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex-shrink: 0;
+      width: 18px; height: 18px;
+      stroke: currentColor; stroke-width: 1.75; fill: none;
+      stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
     }
     .ico-sm { width: 15px; height: 15px; }
     .ico-lg { width: 22px; height: 22px; }
 
     /* SIDEBAR */
     .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(2px);
-      z-index: 35;
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(2px); z-index: 35;
     }
     .sidebar-backdrop.open { display: block; }
 
     aside.sidebar {
-      position: fixed;
-      top: 0; bottom: 0; left: 0;
-      width: 280px;
-      background: var(--side);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      z-index: 40;
-      transition: transform 0.2s ease;
-      transform: translateX(0);
+      position: fixed; top: 0; bottom: 0; left: 0; width: 284px;
+      background: var(--side); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; z-index: 40;
+      transition: transform 0.2s ease; transform: translateX(0);
     }
     aside.sidebar.collapsed { transform: translateX(-100%); }
 
-    .side-group {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .side-group { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
     .side-btn {
-      width: 100%;
-      min-height: 40px;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
+      width: 100%; min-height: 40px; background: transparent; color: var(--text);
+      border: 1px solid transparent; border-radius: 10px; padding: 8px 11px;
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; text-align: left;
     }
     .side-btn:hover, .side-btn:active { background: var(--card); }
-    .side-btn.accent {
-      background: var(--card);
-      border-color: var(--border);
-    }
+    .side-btn.accent { background: var(--card); border-color: var(--border); }
 
     .router-status {
-      margin: 2px 12px 6px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin: 2px 12px 6px; padding: 8px 11px; border-radius: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 8px;
     }
-    .status-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--live);
-      flex-shrink: 0;
-    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex-shrink: 0; }
 
     .history-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 8px 14px 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      padding: 8px 14px 4px; text-transform: uppercase; letter-spacing: 0.05em;
     }
-
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 4px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
+    .history-list { flex: 1; overflow-y: auto; padding: 4px 8px; display: flex; flex-direction: column; gap: 2px; }
     .history-item {
-      min-height: 38px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      font-size: 13px;
-      color: #d4d4d8;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      min-height: 38px; padding: 7px 10px; border-radius: 9px; font-size: 13px; color: #d4d4d8;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .history-item.active, .history-item:hover { background: var(--card); color: #fff; }
     .history-item span.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .history-item button.del {
-      background: none; border: none; color: var(--muted);
-      padding: 3px 6px; cursor: pointer; border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
+      background: none; border: none; color: var(--muted); padding: 3px 6px;
+      cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center;
     }
     .history-item button.del:hover { color: #fff; background: rgba(255,255,255,0.08); }
 
     .side-footer {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12.5px;
+      padding: 12px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px; font-size: 12.5px;
     }
-
-    .footer-field-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 500;
-      margin-bottom: -3px;
-    }
-
+    .footer-field-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: -3px; }
     .side-footer select {
-      width: 100%;
-      min-height: 36px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 9px;
-      font-size: 12.5px;
-      outline: none;
+      width: 100%; min-height: 36px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-size: 12.5px; outline: none;
     }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text);
-      min-height: 26px;
-      cursor: pointer;
-    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; min-height: 26px; cursor: pointer; }
     .toggle-row input { width: 16px; height: 16px; accent-color: #fff; }
 
     /* WORKSPACE */
-    .workspace {
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-
+    .workspace { width: 100%; height: 100dvh; display: flex; flex-direction: column; }
     header.topbar {
-      width: 100%;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      width: 100%; height: 52px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px; background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-
     .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: transparent; border: none; color: var(--text);
+      width: 36px; height: 36px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .icon-btn:hover, .icon-btn:active { background: var(--card); }
     .icon-btn.muted-voice { color: var(--muted); }
+    .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
-    .brand-title {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .pill-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-
-    .app-pill-btn {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .app-pill-btn.visible { display: inline-flex; }
-    .app-pill-btn:hover { background: var(--hover); }
+    .pill-btn:hover { background: var(--hover); }
+    .pill-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
 
     /* CHAT */
-    #chatView {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
+    #chatView { flex: 1; width: 100%; display: flex; flex-direction: column; min-height: 0; }
     .chat-scroll {
-      flex: 1;
-      width: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 20px 14px;
+      flex: 1; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 14px;
     }
-
     .chat-container {
-      width: 100%;
-      max-width: 700px;
-      margin: 0 auto;
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      width: 100%; max-width: 720px; margin: 0 auto; min-height: 100%;
+      display: flex; flex-direction: column; gap: 18px;
     }
 
-    .welcome-box {
-      margin: auto 0;
-      text-align: center;
-      padding: 16px 6px;
-      width: 100%;
-    }
-    .welcome-box h1 {
-      font-size: 23px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
-    }
-    .welcome-box p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 22px;
-      line-height: 1.5;
-    }
+    .welcome-box { margin: auto 0; text-align: center; padding: 14px 4px; width: 100%; }
+    .welcome-box h1 { font-size: 24px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .welcome-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
 
-    .prompt-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 500px;
-      margin: 0 auto;
-      text-align: left;
+    .starter-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; max-width: 540px; margin: 0 auto; text-align: left;
     }
+    @media (max-width: 500px) { .starter-grid { grid-template-columns: 1fr; } }
 
-    .prompt-row {
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: var(--text);
-      font-size: 13.5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    .starter-card {
+      background: transparent; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; color: var(--text); font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .prompt-row:hover, .prompt-row:active { background: var(--card); }
-    .prompt-row span { color: var(--muted); font-size: 12px; }
+    .starter-card:hover, .starter-card:active { background: var(--card); }
+    .starter-card .sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .msg-row { display: flex; width: 100%; gap: 10px; }
     .msg-row.user { justify-content: flex-end; }
     .msg-bubble-user {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 10px 15px;
-      border-radius: 18px;
-      max-width: 82%;
-      font-size: 15px;
-      line-height: 1.48;
-      white-space: pre-wrap;
-      word-break: break-word;
+      background: var(--card); border: 1px solid var(--border); color: #fff;
+      padding: 10px 15px; border-radius: 18px; max-width: 82%;
+      font-size: 15px; line-height: 1.48; white-space: pre-wrap; word-break: break-word;
     }
-    .msg-user-img {
-      width: 120px; height: 120px;
-      border-radius: 10px;
-      object-fit: cover;
-      display: block;
-      margin-bottom: 6px;
-    }
+    .msg-user-img { width: 132px; height: 132px; border-radius: 10px; object-fit: cover; display: block; margin-bottom: 6px; }
 
     .msg-row.ai { align-items: flex-start; }
     .ai-avatar {
-      width: 28px; height: 28px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-      flex-shrink: 0;
-      margin-top: 2px;
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card); display: flex; align-items: center; justify-content: center;
+      color: var(--text); flex-shrink: 0; margin-top: 2px;
     }
-    .ai-wrap {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .ai-content {
-      font-size: 15px;
-      line-height: 1.56;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: var(--text);
-    }
+    .ai-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .ai-content { font-size: 15px; line-height: 1.56; white-space: pre-wrap; word-break: break-word; color: var(--text); }
 
-    .ai-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+    .media-card {
+      background: var(--side); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px; max-width: 440px;
     }
+    .media-card img { width: 100%; border-radius: 10px; display: block; background: #09090b; }
+    .media-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .media-card-title { font-size: 12.5px; color: var(--muted); }
+
+    .ai-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .mini-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .mini-btn:hover, .mini-btn:active { background: var(--card); color: #fff; }
-    .engine-meta {
-      font-size: 11px;
-      color: var(--muted);
-      padding: 2px 6px;
-    }
-
-    .artifact-card {
-      background: var(--side);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .artifact-card strong { font-size: 13.5px; display: block; }
-    .artifact-card span { font-size: 12px; color: var(--muted); }
-
-    .action-pill {
-      background: #fff;
-      color: #111114;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .action-pill:hover { opacity: 0.92; }
+    .mini-btn.active-good { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.08); }
+    .mini-btn.active-bad { border-color: rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.08); }
+    .engine-meta { font-size: 11px; color: var(--muted); padding: 2px 5px; }
 
     /* COMPOSER */
     .composer-wrap {
-      width: 100%;
-      padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: var(--bg);
+      width: 100%; padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; background: var(--bg);
     }
-
     .composer-box {
-      width: 100%;
-      max-width: 700px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      width: 100%; max-width: 720px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
     }
-
     .attached-row { display: none; gap: 6px; flex-wrap: wrap; padding: 2px 4px; }
     .attached-pill {
-      display: inline-flex;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      align-items: center;
-      gap: 6px;
+      display: inline-flex; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      align-items: center; gap: 6px;
     }
     .attached-pill img { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; }
 
     .composer-line { display: flex; align-items: flex-end; gap: 6px; width: 100%; }
     .plus-circle {
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255,255,255,0.07);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.07); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .plus-circle:hover { background: rgba(255,255,255,0.12); }
 
     .composer-box textarea {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-family: inherit;
-      font-size: 15.5px;
-      resize: none;
-      outline: none;
-      min-height: 34px;
-      max-height: 130px;
-      line-height: 1.4;
-      padding: 6px 4px;
+      flex: 1; min-width: 0; background: transparent; border: none; color: #fff;
+      font-family: inherit; font-size: 15.5px; resize: none; outline: none;
+      min-height: 34px; max-height: 130px; line-height: 1.4; padding: 6px 4px;
     }
 
     .round-btn {
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .mic-btn { background: transparent; color: var(--text); }
     .mic-btn:hover { background: rgba(255,255,255,0.07); }
-    .mic-btn.recording { background: var(--danger); color: #fff; }
-    .call-btn { background: #fff; color: #111114; }
-    .send-btn { background: #fff; color: #111114; display: none; }
+    .mic-btn.recording { background: var(--bad); color: #fff; }
+    .call-btn { background: var(--accent); color: var(--accent-ink); }
+    .send-btn { background: var(--accent); color: var(--accent-ink); display: none; }
 
-    /* PREVIEW / APP VIEW */
-    #previewView {
-      flex: 1;
-      width: 100%;
-      display: none;
-      flex-direction: column;
-      min-height: 0;
-      background: #000;
-      position: relative;
-    }
-    #previewView.simulated-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 9999 !important;
-      width: 100vw !important;
-      height: 100dvh !important;
-    }
-    #previewView.simulated-fullscreen .preview-bar { display: none !important; }
-    #exitFullscreenFab {
-      display: none;
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      right: 12px;
-      z-index: 10000;
-      background: rgba(17,17,20,0.82);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #previewView.simulated-fullscreen #exitFullscreenFab { display: inline-flex; align-items: center; gap: 6px; }
-
-    .preview-bar {
-      height: 46px;
-      background: var(--side);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
-    }
-    .pill-tool {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 32px;
-      white-space: nowrap;
-    }
-    .pill-tool:hover { background: var(--card); }
-    .pill-tool.warn { border-color: rgba(245,158,11,0.5); color: #fcd34d; }
-
-    .preview-stage { flex: 1; position: relative; min-height: 0; }
-    iframe#previewFrame { width: 100%; height: 100%; border: none; display: block; background: #000; }
-
-    /* SHEETS & DRAWERS */
+    /* SHEETS & MODALS */
     .sheet-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.62);
-      z-index: 65;
-      align-items: flex-end;
-      justify-content: center;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 65; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
     .sheet-card {
-      width: 100%;
-      max-width: 500px;
-      background: var(--side);
-      border-top: 1px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      max-height: 82dvh;
-      overflow-y: auto;
+      width: 100%; max-width: 500px; background: var(--side); border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 3px; max-height: 82dvh; overflow-y: auto;
     }
     .sheet-handle { width: 38px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 99px; margin: 0 auto 10px; }
     .sheet-title { font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 6px 10px 4px; text-transform: uppercase; letter-spacing: 0.04em; }
     .sheet-item {
-      width: 100%;
-      min-height: 44px;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 14px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 11px;
+      width: 100%; min-height: 44px; background: transparent; border: none; color: var(--text);
+      border-radius: 10px; padding: 9px 12px; font-size: 14px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 11px;
     }
     .sheet-item:hover, .sheet-item:active { background: var(--card); }
     .sheet-sep { height: 1px; background: var(--border); margin: 6px 0; }
 
-    .side-drawer {
-      position: absolute;
-      inset: 0 0 0 auto;
-      width: min(350px, 100%);
-      background: var(--side);
-      border-left: 1px solid var(--border);
-      display: none;
-      flex-direction: column;
-      z-index: 25;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 75; backdrop-filter: blur(3px);
     }
-    .side-drawer.open { display: flex; }
-    .side-drawer.wide { width: min(540px, 100%); }
-    .drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
-    .drawer-body label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
-    .drawer-body input[type="range"] { width: 100%; accent-color: #fff; }
-    .drawer-body select { background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px; font-size: 13.5px; }
-    pre#codeView { flex: 1; overflow: auto; padding: 14px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #e4e4e7; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+      background: var(--side); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card.wide { max-width: 780px; }
+    .modal-input {
+      width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    textarea.modal-input { resize: vertical; min-height: 76px; font-family: inherit; }
+    .status-box {
+      font-size: 12.5px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); color: var(--muted); line-height: 1.5;
+    }
 
-    /* VOICE CALL */
+    /* VIDEO STUDIO */
+    #videoCanvas {
+      width: 100%; aspect-ratio: 16/9; border-radius: 12px;
+      border: 1px solid var(--border); background: #09090b; display: block;
+    }
+    .vid-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .vid-controls-grid { grid-template-columns: 1fr; } }
+    .vid-controls-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+
+    /* WEB EXPLORER */
+    .web-bar { display: flex; gap: 8px; align-items: center; }
+    #webFrame {
+      width: 100%; height: 340px; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff;
+    }
+
+    /* VOICE OVERLAY */
     #voiceCallOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: radial-gradient(circle at center, #232329 0%, #0e0e11 75%);
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 36px 24px calc(30px + env(safe-area-inset-bottom));
-      text-align: center;
+      display: none; position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at center, #222228 0%, #0d0d10 75%);
+      flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 36px 24px calc(30px + env(safe-area-inset-bottom)); text-align: center;
     }
     #voiceCallOverlay.open { display: flex; }
     .voice-orb-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
     .voice-orb {
-      width: 148px; height: 148px;
-      border-radius: 50%;
+      width: 148px; height: 148px; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #ffffff, #a1a1aa 60%, #27272a);
-      box-shadow: 0 0 48px rgba(255, 255, 255, 0.16);
-      cursor: pointer;
-      transition: transform 0.2s ease;
+      box-shadow: 0 0 48px rgba(255,255,255,0.16); cursor: pointer; transition: transform 0.2s ease;
     }
     .voice-orb.listening { transform: scale(1.04); }
-    .voice-orb.speaking { box-shadow: 0 0 60px rgba(255, 255, 255, 0.32); transform: scale(1.1); }
+    .voice-orb.speaking { box-shadow: 0 0 60px rgba(255,255,255,0.32); transform: scale(1.1); }
     .voice-orb.thinking { opacity: 0.72; transform: scale(0.96); }
     .voice-status { font-size: 18px; font-weight: 600; color: #fff; }
     .voice-caption { font-size: 14px; color: var(--muted); max-width: 340px; min-height: 42px; line-height: 1.45; }
-    .voice-sub-select {
-      background: rgba(255,255,255,0.07);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      outline: none;
-    }
     .voice-controls { display: flex; gap: 18px; }
     .v-btn {
-      width: 54px; height: 54px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255,255,255,0.08);
-      color: #fff;
+      width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08); color: #fff;
     }
-    .v-btn.end { background: var(--danger); border-color: transparent; }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 75;
-      backdrop-filter: blur(3px);
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      background: var(--side);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .modal-card.wide { max-width: 860px; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    #drawCanvas {
-      width: 100%;
-      max-width: 380px;
-      aspect-ratio: 1;
-      margin: 0 auto;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      touch-action: none;
-      display: block;
-    }
-    .color-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
-    .swatch.active { border-color: #fff; transform: scale(1.1); }
-
-    .arcade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-    .arcade-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .arcade-thumb {
-      width: 100%;
-      aspect-ratio: 16/10;
-      background: #141418;
-      object-fit: cover;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-    }
-    .arcade-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .arcade-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .modal-input {
-      width: 100%;
-      background: var(--bg);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 15px;
-      outline: none;
-    }
-    .status-box {
-      font-size: 12.5px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.04);
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .studio-grid { display: grid; grid-template-columns: 1fr 240px; gap: 12px; }
-    .maps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .map-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 6px; text-align: center; }
-    .map-box span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .map-box canvas { width: 100%; aspect-ratio: 1; border-radius: 6px; display: block; background: #000; }
-    #pbr3dCanvas { width: 100%; height: 210px; border-radius: 10px; border: 1px solid var(--border); background: #0a0d14; display: block; }
-
-    @media (max-width: 640px) {
-      .studio-grid { grid-template-columns: 1fr; }
-    }
+    .v-btn.end { background: var(--bad); border-color: transparent; }
   </style>
 </head>
 <body>
-  <script id="engineTemplate" type="text/plain">
-  (function() {
-    const origGetCtx = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function(type, attrs) {
-      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
-        attrs = Object.assign({}, attrs, { preserveDrawingBuffer: true });
-      }
-      return origGetCtx.call(this, type, attrs);
-    };
-    window.addEventListener('error', function(e) {
-      try { window.parent.postMessage({ type: 'STUDIO_GAME_ERROR', msg: e.message + ' (linha ' + e.lineno + ')' }, '*'); } catch(_) {}
-    });
-    window.addEventListener('unhandledrejection', function(e) {
-      try { window.parent.postMessage({ type: 'STUDIO_GAME_ERROR', msg: String(e.reason) }, '*'); } catch(_) {}
-    });
-    setTimeout(function() {
-      const c = document.querySelector('canvas'); if (!c) return;
-      try {
-        const tmp = document.createElement('canvas'); tmp.width = 240; tmp.height = 150;
-        tmp.getContext('2d').drawImage(c, 0, 0, 240, 150);
-        window.parent.postMessage({ type: 'STUDIO_AUTO_THUMB', dataUrl: tmp.toDataURL('image/jpeg', 0.45) }, '*');
-      } catch(_) {}
-    }, 1500);
-
-    let recorder = null, recChunks = [], boundRenderer = null, fpsEl = null;
-    const cfg = { speed: 1.0, exposure: 1.15, quality: 'high', showFps: false };
-
-    window.STUDIO_ENGINE = {
-      config: cfg,
-      vibrate: function(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 25); } catch(_) {} },
-      bindRenderer: function(r) { boundRenderer = r; this.applySettings(); },
-      applySettings: function() {
-        document.documentElement.style.filter = 'brightness(' + cfg.exposure + ')';
-        if (boundRenderer) {
-          try {
-            boundRenderer.toneMappingExposure = cfg.exposure;
-            const dpr = cfg.quality === 'low' ? 0.8 : cfg.quality === 'medium' ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
-            boundRenderer.setPixelRatio(dpr);
-          } catch(_) {}
-        }
-        if (cfg.showFps && !fpsEl) {
-          fpsEl = document.createElement('div');
-          fpsEl.style.cssText = 'position:fixed;top:54px;left:12px;background:rgba(0,0,0,0.65);color:#fff;font:bold 11px monospace;padding:3px 8px;border-radius:99px;z-index:999;pointer-events:none;';
-          document.body.appendChild(fpsEl);
-          let frames = 0, last = performance.now();
-          (function tick(){
-            frames++; const now = performance.now();
-            if (now - last >= 500) { if (fpsEl) fpsEl.textContent = Math.round(frames * 1000 / (now - last)) + ' FPS'; frames = 0; last = now; }
-            if (cfg.showFps) requestAnimationFrame(tick);
-          })();
-        } else if (!cfg.showFps && fpsEl) { fpsEl.remove(); fpsEl = null; }
-      },
-      createJoystick: function(onMove) {
-        const base = document.createElement('div');
-        base.style.cssText = 'position:fixed;bottom:22px;left:20px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,0.09);border:1.5px solid rgba(255,255,255,0.22);touch-action:none;z-index:50;backdrop-filter:blur(4px);';
-        const knob = document.createElement('div');
-        knob.style.cssText = 'position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,0.88);box-shadow:0 4px 14px rgba(0,0,0,0.45);pointer-events:none;';
-        base.appendChild(knob); document.body.appendChild(base);
-        let activeId = null; const maxR = 38;
-        const update = (cx, cy) => {
-          const rect = base.getBoundingClientRect();
-          const dx = cx - (rect.left + rect.width / 2), dy = cy - (rect.top + rect.height / 2);
-          const dist = Math.min(maxR, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
-          const nx = Math.cos(ang) * dist, ny = Math.sin(ang) * dist;
-          knob.style.transform = 'translate(' + nx + 'px,' + ny + 'px)';
-          onMove({ x: nx / maxR, y: ny / maxR, strength: dist / maxR, angle: ang });
-        };
-        base.addEventListener('pointerdown', (e) => { activeId = e.pointerId; base.setPointerCapture(e.pointerId); update(e.clientX, e.clientY); });
-        base.addEventListener('pointermove', (e) => { if (e.pointerId === activeId) update(e.clientX, e.clientY); });
-        const end = (e) => { if (e.pointerId !== activeId) return; activeId = null; knob.style.transform = 'translate(0,0)'; onMove({ x: 0, y: 0, strength: 0, angle: 0 }); };
-        base.addEventListener('pointerup', end); base.addEventListener('pointercancel', end);
-        return base;
-      },
-      createTouchLook: function(onDelta) {
-        const zone = document.createElement('div');
-        zone.style.cssText = 'position:fixed;top:60px;left:42%;right:0;bottom:126px;touch-action:none;z-index:20;';
-        document.body.appendChild(zone);
-        let pid = null, lx = 0, ly = 0;
-        zone.addEventListener('pointerdown', (e) => { pid = e.pointerId; lx = e.clientX; ly = e.clientY; zone.setPointerCapture(e.pointerId); });
-        zone.addEventListener('pointermove', (e) => {
-          if (e.pointerId !== pid) return;
-          const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-          onDelta(dx * 0.007, dy * 0.006);
-        });
-        const end = (e) => { if (e.pointerId === pid) pid = null; };
-        zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
-        return zone;
-      },
-      enableGyro: function(onTilt) {
-        const start = () => window.addEventListener('deviceorientation', (e) => { if (e.gamma !== null) onTilt(Math.max(-1, Math.min(1, e.gamma / 35))); });
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') start(); }).catch(() => {});
-        } else start();
-      },
-      createHero: function(THREE, colorHex) {
-        const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: colorHex || 0x10a37f, metalness: 0.3, roughness: 0.45 });
-        const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 });
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.42), mat); torso.position.y = 1.25; torso.castShadow = true; g.add(torso);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), mat); head.position.y = 2.02; head.castShadow = true; g.add(head);
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.2 }));
-        visor.position.set(0, 2.05, -0.24); g.add(visor);
-        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.78, 0.24), dark); armL.position.set(-0.54, 1.25, 0); armL.castShadow = true; g.add(armL);
-        const armR = armL.clone(); armR.position.x = 0.54; g.add(armR);
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.8, 0.28), dark); legL.position.set(-0.2, 0.4, 0); legL.castShadow = true; g.add(legL);
-        const legR = legL.clone(); legR.position.x = 0.2; g.add(legR);
-        g.userData.parts = { armL, armR, legL, legR }; return g;
-      },
-      animateHero: function(hero, moveMag, t) {
-        if (!hero || !hero.userData.parts) return;
-        const p = hero.userData.parts, amp = Math.min(1, moveMag) * 0.7;
-        p.legL.rotation.x = Math.sin(t * 10) * amp; p.legR.rotation.x = -Math.sin(t * 10) * amp;
-        p.armL.rotation.x = -Math.sin(t * 10) * amp; p.armR.rotation.x = Math.sin(t * 10) * amp;
-      },
-      createCar: function(THREE, colorHex) {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 3.0), new THREE.MeshPhysicalMaterial({ color: colorHex || 0x10a37f, metalness: 0.75, roughness: 0.2, clearcoat: 1 }));
-        body.position.y = 0.55; body.castShadow = true; g.add(body);
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.44, 1.35), new THREE.MeshPhysicalMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.08, clearcoat: 1 }));
-        cabin.position.set(0, 1.0, 0.15); g.add(cabin);
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.4), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 }));
-        wing.position.set(0, 1.0, 1.32); g.add(wing);
-        const wheels = [], wGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16); wGeo.rotateZ(Math.PI / 2);
-        const wMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.8 });
-        [[-0.85,0.38,-0.95],[0.85,0.38,-0.95],[-0.85,0.38,0.95],[0.85,0.38,0.95]].forEach(p => {
-          const w = new THREE.Mesh(wGeo, wMat); w.position.set(p[0], p[1], p[2]); w.castShadow = true; g.add(w); wheels.push(w);
-        });
-        g.userData.wheels = wheels; return g;
-      },
-      createPlane: function(THREE, colorHex) {
-        const g = new THREE.Group(), mat = new THREE.MeshPhysicalMaterial({ color: colorHex || 0x38bdf8, metalness: 0.7, roughness: 0.2, clearcoat: 1 });
-        const fuse = new THREE.Mesh(new THREE.ConeGeometry(0.5, 3.0, 8), mat); fuse.rotation.x = -Math.PI / 2; g.add(fuse);
-        const wings = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.08, 0.9), mat); wings.position.z = 0.2; g.add(wings);
-        const tail = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.45), mat); tail.position.z = 1.2; g.add(tail);
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.5), mat); fin.position.set(0, 0.3, 1.2); g.add(fin);
-        return g;
-      },
-      createWater: function(THREE, size, y) {
-        const geo = new THREE.PlaneGeometry(size || 120, size || 120, 24, 24); geo.rotateX(-Math.PI / 2);
-        const mat = new THREE.MeshPhysicalMaterial({ color: 0x0284c7, roughness: 0.08, metalness: 0.15, transmission: 0.5, transparent: true, opacity: 0.82, clearcoat: 1 });
-        const mesh = new THREE.Mesh(geo, mat); mesh.position.y = y || 0; return mesh;
-      },
-      createExplosion: function(THREE, scene, pos, colorHex) {
-        const parts = [], geo = new THREE.BoxGeometry(0.24, 0.24, 0.24), mat = new THREE.MeshBasicMaterial({ color: colorHex || 0x38bdf8 });
-        for (let i = 0; i < 14; i++) {
-          const m = new THREE.Mesh(geo, mat); m.position.copy(pos);
-          m.userData = { vx: (Math.random() - 0.5) * 0.35, vy: Math.random() * 0.32 + 0.08, vz: (Math.random() - 0.5) * 0.35, life: 28 };
-          scene.add(m); parts.push(m);
-        }
-        (function tick() {
-          let alive = false;
-          parts.forEach(p => { if (p.userData.life > 0) { alive = true; p.position.x += p.userData.vx; p.position.y += p.userData.vy; p.position.z += p.userData.vz; p.userData.vy -= 0.015; p.scale.multiplyScalar(0.93); p.userData.life--; if (p.userData.life <= 0) scene.remove(p); } });
-          if (alive) requestAnimationFrame(tick);
-        })();
-      },
-      setWeather: function(THREE, scene, type) {
-        if (type === 'sunset') { scene.background = new THREE.Color(0x2a1428); scene.fog = new THREE.FogExp2(0x3b1d2e, 0.016); }
-        else if (type === 'day') { scene.background = new THREE.Color(0x38bdf8); scene.fog = new THREE.FogExp2(0x7dd3fc, 0.012); }
-        else { scene.background = new THREE.Color(0x060a14); scene.fog = new THREE.FogExp2(0x060a14, 0.018); }
-        if (type === 'rain') {
-          const rGeo = new THREE.BufferGeometry(), pts = [];
-          for (let i = 0; i < 600; i++) pts.push((Math.random() - 0.5) * 70, Math.random() * 30, (Math.random() - 0.5) * 70);
-          rGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          const rain = new THREE.Points(rGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.22, transparent: true, opacity: 0.7 }));
-          scene.add(rain);
-          (function fall() { const arr = rGeo.attributes.position.array; for (let i = 1; i < arr.length; i += 3) { arr[i] -= 0.7; if (arr[i] < 0) arr[i] = 30; } rGeo.attributes.position.needsUpdate = true; requestAnimationFrame(fall); })();
-        }
-      },
-      createTree: function(THREE) {
-        const g = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })); trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
-        const cMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
-        const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.4, 8), cMat); c1.position.y = 2.9; c1.castShadow = true; g.add(c1);
-        const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.9, 8), cMat); c2.position.y = 4.1; c2.castShadow = true; g.add(c2);
-        return g;
-      },
-      createBuilding: function(THREE, w, h, d) {
-        const g = new THREE.Group();
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.5 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
-        const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.15, 0.25, d + 0.15), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9 })); trim.position.y = h - 0.3; g.add(trim);
-        return g;
-      }
-    };
-
-    window.addEventListener('message', function(e) {
-      if (!e.data) return;
-      if (e.data.type === 'STUDIO_UPDATE_CONFIG') { Object.assign(cfg, e.data.config || {}); window.STUDIO_ENGINE.applySettings(); }
-      else if (e.data.type === 'STUDIO_TAKE_SCREENSHOT') { const c = document.querySelector('canvas'); if (!c) return; try { window.parent.postMessage({ type: 'STUDIO_SCREENSHOT_READY', dataUrl: c.toDataURL('image/png') }, '*'); } catch(_) {} }
-      else if (e.data.type === 'STUDIO_TOGGLE_RECORD') {
-        const c = document.querySelector('canvas'); if (!c) return;
-        if (!recorder) {
-          try {
-            const stream = c.captureStream(30); recChunks = [];
-            let mime = '';
-            if (typeof MediaRecorder !== 'undefined') {
-              if (MediaRecorder.isTypeSupported('video/mp4')) mime = 'video/mp4';
-              else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')) mime = 'video/webm;codecs=vp8';
-              else if (MediaRecorder.isTypeSupported('video/webm')) mime = 'video/webm';
-            }
-            recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-            recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
-            recorder.onstop = () => {
-              const type = recorder.mimeType || mime || 'video/webm';
-              const blob = new Blob(recChunks, { type }), fr = new FileReader();
-              fr.onload = () => window.parent.postMessage({ type: 'STUDIO_VIDEO_READY', dataUrl: fr.result, mime: type }, '*');
-              fr.readAsDataURL(blob); recorder = null;
-            };
-            recorder.start(); window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: true }, '*');
-          } catch(err) { window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: false }, '*'); }
-        } else { recorder.stop(); window.parent.postMessage({ type: 'STUDIO_RECORD_STATE', recording: false }, '*'); }
-      }
-    });
-  })();
-  </script>
-
-  <!-- SVG ICON SPRITE -->
   <svg style="display:none" aria-hidden="true">
     <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
-    <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
     <symbol id="i-mic-off" viewBox="0 0 24 24"><line x1="3" y1="3" x2="21" y2="21"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
@@ -1026,29 +333,23 @@
     <symbol id="i-vol-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></symbol>
     <symbol id="i-vol-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-thumb-up" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><polyline points="21 15 16 10 5 20"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
-    <symbol id="i-undo" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
-    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></symbol>
-    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
-    <symbol id="i-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
-    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
   </svg>
 
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-  <input type="file" id="photoInput" accept="image/*" style="display:none;" />
-  <input type="file" id="codeFileInput" accept=".html,.htm,.txt,.js,.css,.json" style="display:none;" />
-  <input type="file" id="backupInput" accept=".json" style="display:none;" />
+  <input type="file" id="mediaInput" accept="image/*,video/*,.txt,.md,.html,.js,.css,.json,.csv" style="display:none;" />
+  <input type="file" id="videoBgInput" accept="image/*" style="display:none;" />
 
   <aside class="sidebar collapsed" id="sidebar">
     <div class="side-group">
@@ -1056,74 +357,64 @@
         <svg class="ico"><use href="#i-edit"/></svg>
         <span>Nova conversa</span>
       </button>
-      <button class="side-btn" id="openArcadeSideBtn">
-        <svg class="ico"><use href="#i-grid"/></svg>
-        <span>Projetos e jogos</span>
+      <button class="side-btn" id="openWebSideBtn">
+        <svg class="ico"><use href="#i-globe"/></svg>
+        <span>Navegador e pesquisa</span>
       </button>
-      <button class="side-btn" id="openInstallFromSideBtn">
-        <svg class="ico"><use href="#i-download"/></svg>
-        <span>Instalar e backup</span>
+      <button class="side-btn" id="openVideoSideBtn">
+        <svg class="ico"><use href="#i-video"/></svg>
+        <span>Estúdio de vídeo</span>
       </button>
     </div>
 
     <div class="router-status">
       <span class="status-dot"></span>
-      <span id="activeBrainLabel">Roteamento inteligente ativo</span>
+      <span id="activeBrainLabel">Multi-IA ativo</span>
     </div>
 
     <div class="history-label">Conversas</div>
     <div class="history-list" id="historyList"></div>
 
     <div class="side-footer">
-      <div class="footer-field-label">Modelo</div>
+      <div class="footer-field-label">Estilo de resposta</div>
       <select id="modelSelect">
-        <option value="auto">Automático (melhor por tarefa)</option>
-        <option value="codex">Código e 3D</option>
-        <option value="gpt">Raciocínio geral (GPT)</option>
-        <option value="gemini">Multimodal e ideias (Gemini)</option>
-        <option value="claude">Redação e arquitetura (Claude)</option>
+        <option value="auto">Automático (melhor por pedido)</option>
+        <option value="general">Raciocínio e respostas diretas</option>
+        <option value="creative">Ideias, criação e roteiros</option>
+        <option value="code">Código, análise e técnica</option>
       </select>
 
-      <div class="footer-field-label">Estilo de voz</div>
+      <div class="footer-field-label">Voz</div>
       <select id="voiceGenderSelect">
         <option value="female">Feminina</option>
         <option value="male">Masculina</option>
-        <option value="auto">Automática do sistema</option>
+        <option value="auto">Automática</option>
       </select>
 
-      <div class="footer-field-label">Voz específica</div>
-      <select id="voiceSpecificSelect">
-        <option value="">Padrão do estilo</option>
-      </select>
-
-      <label class="toggle-row">
-        <span>Auto-corrigir erros</span>
-        <input type="checkbox" id="autoHealToggle" checked />
-      </label>
       <label class="toggle-row">
         <span>Ler respostas</span>
         <input type="checkbox" id="ttsToggle" checked />
-      </label>
-      <label class="toggle-row">
-        <span>Abrir app/jogo ao criar</span>
-        <input type="checkbox" id="autoOpenToggle" checked />
       </label>
     </div>
   </aside>
 
   <div class="workspace">
     <header class="topbar">
-      <div class="row" style="gap:4px;">
+      <div class="row">
         <button class="icon-btn" id="toggleSidebarBtn" title="Menu">
           <svg class="ico"><use href="#i-menu"/></svg>
         </button>
         <span class="brand-title">R.iA</span>
       </div>
 
-      <div class="row" style="gap:6px;">
-        <button class="app-pill-btn" id="openAppPillBtn" title="Abrir projeto criado">
-          <svg class="ico ico-sm"><use href="#i-play"/></svg>
-          <span id="openAppPillLabel">Abrir app</span>
+      <div class="row">
+        <button class="pill-btn" id="topWebBtn" title="Navegador e pesquisa">
+          <svg class="ico ico-sm"><use href="#i-globe"/></svg>
+          <span>Web</span>
+        </button>
+        <button class="pill-btn" id="topVideoBtn" title="Estúdio de vídeo">
+          <svg class="ico ico-sm"><use href="#i-video"/></svg>
+          <span>Vídeo</span>
         </button>
         <button class="icon-btn" id="quickVoiceBtn" title="Voz">
           <svg class="ico"><use href="#i-vol-on"/></svg>
@@ -1139,24 +430,39 @@
         <div class="chat-container" id="chatContainer">
           <div class="welcome-box" id="welcomeBox">
             <h1>Como posso ajudar?</h1>
-            <p>Converse, tire dúvidas ou peça para criar um jogo ou app quando quiser.</p>
+            <p>Pergunte, pesquise, gere imagens, monte vídeos ou peça um upgrade no que quiser.</p>
 
-            <div class="prompt-list">
-              <button class="prompt-row" onclick="usePrompt('Me explique de forma direta como estruturar um projeto em etapas curtas')">
-                <div>Organizar ideias em etapas</div>
-                <span><svg class="ico ico-sm"><use href="#i-chevron-right"/></svg></span>
+            <div class="starter-grid">
+              <button class="starter-card" onclick="runStarter('Pesquisa e resume de forma clara: o que está em alta em inteligência artificial e como usar no dia a dia')">
+                <div>
+                  <strong>Pesquisar tema</strong>
+                  <span class="sub">Resumo claro e direto</span>
+                </div>
+                <svg class="ico ico-sm"><use href="#i-search"/></svg>
               </button>
-              <button class="prompt-row" onclick="usePrompt('Crie um jogo 3D de corrida na cidade com chuva, carro detalhado e giroscópio')">
-                <div>Criar jogo 3D de corrida na chuva</div>
-                <span><svg class="ico ico-sm"><use href="#i-chevron-right"/></svg></span>
+
+              <button class="starter-card" onclick="runStarter('Gera uma imagem de uma paisagem ao pôr do sol com reflexo na água e iluminação cinematográfica')">
+                <div>
+                  <strong>Gerar imagem</strong>
+                  <span class="sub">Criar e baixar imagem</span>
+                </div>
+                <svg class="ico ico-sm"><use href="#i-image"/></svg>
               </button>
-              <button class="prompt-row" onclick="usePrompt('Crie um jogo 3D de aventura em uma ilha ao pôr do sol com câmera 360°')">
-                <div>Criar aventura 3D na ilha</div>
-                <span><svg class="ico ico-sm"><use href="#i-chevron-right"/></svg></span>
+
+              <button class="starter-card" onclick="openVideoStudio()">
+                <div>
+                  <strong>Criar vídeo</strong>
+                  <span class="sub">Cenas, texto e exportação</span>
+                </div>
+                <svg class="ico ico-sm"><use href="#i-video"/></svg>
               </button>
-              <button class="prompt-row" onclick="usePrompt('Crie uma página interativa limpa e responsiva com animações suaves')">
-                <div>Criar página web interativa</div>
-                <span><svg class="ico ico-sm"><use href="#i-chevron-right"/></svg></span>
+
+              <button class="starter-card" onclick="openWebExplorer()">
+                <div>
+                  <strong>Abrir navegador</strong>
+                  <span class="sub">Consultar sites e links</span>
+                </div>
+                <svg class="ico ico-sm"><use href="#i-globe"/></svg>
               </button>
             </div>
           </div>
@@ -1166,17 +472,10 @@
       <div class="composer-wrap">
         <div class="composer-box">
           <div class="attached-row" id="attachedRow">
-            <div class="attached-pill" id="attachedVisionPill" style="display:none;">
-              <img id="attachedVisionThumb" alt="" />
-              <span>Imagem</span>
-              <button id="detachVisionBtn" style="background:none;border:none;color:#fff;cursor:pointer;display:inline-flex;">
-                <svg class="ico ico-sm"><use href="#i-close"/></svg>
-              </button>
-            </div>
-            <div class="attached-pill" id="attachedTexPill" style="display:none;">
-              <img id="attachedThumb" alt="" />
-              <span id="attachedLabel">Textura</span>
-              <button id="detachTexBtn" style="background:none;border:none;color:#fff;cursor:pointer;display:inline-flex;">
+            <div class="attached-pill" id="attachedImgPill" style="display:none;">
+              <img id="attachedImgThumb" alt="" />
+              <span id="attachedImgName">Imagem</span>
+              <button id="detachImgBtn" style="background:none;border:none;color:#fff;cursor:pointer;display:inline-flex;">
                 <svg class="ico ico-sm"><use href="#i-close"/></svg>
               </button>
             </div>
@@ -1189,14 +488,14 @@
           </div>
 
           <div class="composer-line">
-            <button class="plus-circle" id="plusBtn" type="button" title="Mais opções">
+            <button class="plus-circle" id="plusBtn" type="button" title="Ferramentas">
               <svg class="ico"><use href="#i-plus"/></svg>
             </button>
-            <textarea id="promptInput" rows="1" placeholder="Pergunte qualquer coisa"></textarea>
+            <textarea id="promptInput" rows="1" placeholder="Pergunte, pesquise ou peça imagem e vídeo..."></textarea>
             <button class="round-btn mic-btn" id="micBtn" type="button" title="Ditar">
               <svg class="ico"><use href="#i-mic"/></svg>
             </button>
-            <button class="round-btn call-btn" id="openCallBtn" type="button" title="Modo voz">
+            <button class="round-btn call-btn" id="openCallBtn" type="button" title="Chamada por voz">
               <svg class="ico"><use href="#i-wave"/></svg>
             </button>
             <button class="round-btn send-btn" id="sendBtn" type="button" title="Enviar">
@@ -1206,459 +505,215 @@
         </div>
       </div>
     </section>
-
-    <section id="previewView">
-      <button id="exitFullscreenFab">
-        <svg class="ico ico-sm"><use href="#i-close"/></svg>
-        <span>Sair da tela cheia</span>
-      </button>
-
-      <div class="preview-bar">
-        <div class="row" style="gap:6px;">
-          <button class="pill-tool" id="backToChatBtn">
-            <svg class="ico ico-sm"><use href="#i-arrow-left"/></svg>
-            <span>Chat</span>
-          </button>
-          <button class="pill-tool warn" id="fixErrorBtn" style="display:none;">
-            <svg class="ico ico-sm"><use href="#i-wrench"/></svg>
-            <span>Corrigir</span>
-          </button>
-        </div>
-        <div class="row" style="gap:6px;">
-          <button class="pill-tool" id="undoBtn" style="display:none;" title="Desfazer">
-            <svg class="ico ico-sm"><use href="#i-undo"/></svg>
-          </button>
-          <button class="pill-tool" id="reloadBtn" title="Recarregar">
-            <svg class="ico ico-sm"><use href="#i-refresh"/></svg>
-          </button>
-          <button class="pill-tool" id="morePreviewBtn">
-            <svg class="ico ico-sm"><use href="#i-more"/></svg>
-            <span>Mais</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="preview-stage">
-        <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-pointer-lock allow-forms"></iframe>
-
-        <div class="side-drawer" id="tweaksDrawer">
-          <div class="drawer-head">
-            <span>Ajustes</span>
-            <button class="pill-tool" id="closeTweaksBtn">Fechar</button>
-          </div>
-          <div class="drawer-body">
-            <label>Qualidade
-              <select id="cfgQuality">
-                <option value="high">Alta</option>
-                <option value="medium">Média</option>
-                <option value="low">Leve</option>
-              </select>
-            </label>
-            <label>Velocidade: <b id="cfgSpeedVal">1.0x</b>
-              <input type="range" id="cfgSpeed" min="0.4" max="2.2" step="0.1" value="1.0" />
-            </label>
-            <label>Brilho: <b id="cfgExpVal">1.15</b>
-              <input type="range" id="cfgExposure" min="0.6" max="2.0" step="0.05" value="1.15" />
-            </label>
-            <label class="toggle-row" style="flex-direction:row;">
-              <span>Mostrar FPS</span>
-              <input type="checkbox" id="cfgFps" />
-            </label>
-          </div>
-        </div>
-
-        <div class="side-drawer wide" id="codeDrawer">
-          <div class="drawer-head">
-            <span>Código HTML</span>
-            <button class="pill-tool" id="closeCodeBtn">Fechar</button>
-          </div>
-          <pre id="codeView"></pre>
-        </div>
-      </div>
-    </section>
   </div>
 
   <!-- PLUS SHEET -->
   <div class="sheet-backdrop" id="plusSheet">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <div class="sheet-title">Anexar e criar</div>
-      <button class="sheet-item" id="menuDrawBtn">
-        <svg class="ico"><use href="#i-edit"/></svg>
-        <span>Desenhar na tela</span>
-      </button>
-      <button class="sheet-item" id="menuPhotoBtn">
+      <div class="sheet-title">Criar e processar</div>
+      <button class="sheet-item" id="sheetGenImgBtn">
         <svg class="ico"><use href="#i-image"/></svg>
-        <span>Enviar imagem da galeria</span>
+        <span>Gerar imagem a partir do texto</span>
       </button>
-      <button class="sheet-item" id="menuStudioBtn">
-        <svg class="ico"><use href="#i-sparkles"/></svg>
-        <span>Gerar textura 3D</span>
-      </button>
-      <button class="sheet-item" id="menuFileBtn">
-        <svg class="ico"><use href="#i-file"/></svg>
-        <span>Enviar arquivo de código</span>
-      </button>
-
-      <div id="sheetEvolveWrap" style="display:none;">
-        <div class="sheet-sep"></div>
-        <div class="sheet-title">Ajustar projeto atual</div>
-        <button class="sheet-item" onclick="quickEvolveSheet('Adicione inimigos inteligentes que perseguem o jogador')">
-          <svg class="ico"><use href="#i-plus"/></svg>
-          <span>Adicionar inimigos</span>
-        </button>
-        <button class="sheet-item" onclick="quickEvolveSheet('Adicione fases progressivas, pontuação e recorde salvo')">
-          <svg class="ico"><use href="#i-plus"/></svg>
-          <span>Adicionar fases e recorde</span>
-        </button>
-        <button class="sheet-item" onclick="quickEvolveSheet('Melhore os gráficos 3D com clima dinâmico e iluminação')">
-          <svg class="ico"><use href="#i-sliders"/></svg>
-          <span>Melhorar iluminação e clima</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MORE PREVIEW SHEET -->
-  <div class="sheet-backdrop" id="moreSheet">
-    <div class="sheet-card">
-      <div class="sheet-handle"></div>
-      <div class="sheet-title">Opções do projeto</div>
-      <button class="sheet-item" id="screenshotBtn">
-        <svg class="ico"><use href="#i-camera"/></svg>
-        <span>Capturar imagem</span>
-      </button>
-      <button class="sheet-item" id="recordBtn">
+      <button class="sheet-item" id="sheetVideoBtn">
         <svg class="ico"><use href="#i-video"/></svg>
-        <span>Gravar tela</span>
+        <span>Abrir estúdio de vídeo</span>
       </button>
-      <button class="sheet-item" id="tweaksBtn">
-        <svg class="ico"><use href="#i-sliders"/></svg>
-        <span>Ajustes ao vivo</span>
-      </button>
-      <button class="sheet-item" id="landscapeBtn">
-        <svg class="ico"><use href="#i-expand"/></svg>
-        <span>Tela cheia / Paisagem</span>
-      </button>
-      <button class="sheet-item" id="toggleCodeBtn">
-        <svg class="ico"><use href="#i-code"/></svg>
-        <span>Ver código</span>
+      <button class="sheet-item" id="sheetWebBtn">
+        <svg class="ico"><use href="#i-globe"/></svg>
+        <span>Abrir navegador e pesquisa</span>
       </button>
       <div class="sheet-sep"></div>
-      <button class="sheet-item" id="shareGameBtn">
-        <svg class="ico"><use href="#i-share"/></svg>
-        <span>Compartilhar arquivo</span>
-      </button>
-      <button class="sheet-item" id="downloadBtn">
-        <svg class="ico"><use href="#i-download"/></svg>
-        <span>Baixar HTML</span>
+      <button class="sheet-item" id="sheetAttachBtn">
+        <svg class="ico"><use href="#i-file"/></svg>
+        <span>Enviar imagem ou arquivo</span>
       </button>
     </div>
   </div>
 
-  <!-- DRAW MODAL -->
-  <div class="modal-backdrop" id="drawModal">
-    <div class="modal-card">
-      <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:15px;">Esboço</strong>
-        <button class="pill-tool" id="closeDrawBtn">Fechar</button>
-      </div>
-      <canvas id="drawCanvas" width="512" height="512"></canvas>
-      <div class="color-row" id="colorSwatches">
-        <button class="swatch active" data-col="#ffffff" style="background:#ffffff;"></button>
-        <button class="swatch" data-col="#10a37f" style="background:#10a37f;"></button>
-        <button class="swatch" data-col="#38bdf8" style="background:#38bdf8;"></button>
-        <button class="swatch" data-col="#ef4444" style="background:#ef4444;"></button>
-        <button class="swatch" data-col="#facc15" style="background:#facc15;"></button>
-        <button class="swatch" data-col="#0f172a" style="background:#0f172a;border-color:#555;"></button>
-      </div>
-      <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);">
-        <label>Traço <input type="range" id="brushSize" min="3" max="26" value="9" /></label>
-        <div class="row">
-          <button class="pill-tool" id="drawUndoBtn" title="Desfazer"><svg class="ico ico-sm"><use href="#i-undo"/></svg></button>
-          <button class="pill-tool" id="drawClearBtn" title="Limpar"><svg class="ico ico-sm"><use href="#i-trash"/></svg></button>
-        </div>
-      </div>
-      <button class="action-pill" id="drawSendVisionBtn" style="width:100%;justify-content:center;">Enviar para o chat</button>
-      <button class="pill-tool" id="drawSendTexBtn" style="width:100%;justify-content:center;">Usar como textura 3D</button>
-    </div>
-  </div>
-
-  <!-- PHOTO CHOICE MODAL -->
-  <div class="modal-backdrop" id="photoChoiceModal">
-    <div class="modal-card">
-      <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:15px;">Como usar a imagem</strong>
-        <button class="pill-tool" id="closePhotoChoiceBtn">Fechar</button>
-      </div>
-      <img id="choicePhotoPreview" style="width:100%;max-height:200px;object-fit:contain;border-radius:10px;background:#000;" alt="" />
-      <button class="action-pill" id="choiceVisionBtn" style="width:100%;justify-content:center;">Enviar no chat</button>
-      <button class="pill-tool" id="choiceTextureBtn" style="width:100%;justify-content:center;">Usar como textura 3D</button>
-      <button class="pill-tool" id="choiceBothBtn" style="width:100%;justify-content:center;">Usar nos dois</button>
-    </div>
-  </div>
-
-  <!-- ARCADE / PROJECTS MODAL -->
-  <div class="modal-backdrop" id="arcadeModal">
+  <!-- VIDEO STUDIO MODAL -->
+  <div class="modal-backdrop" id="videoModal">
     <div class="modal-card wide">
       <div class="row" style="justify-content:space-between;">
         <div>
-          <strong style="font-size:15px;">Projetos e jogos</strong>
-          <div style="font-size:12px;color:var(--muted);">Salvos localmente no aparelho.</div>
+          <strong style="font-size:15px;">Estúdio de Vídeo</strong>
+          <div style="font-size:12px;color:var(--muted);">Monte um vídeo animado com título, legenda, fundo e exportação.</div>
         </div>
-        <button class="pill-tool" id="closeArcadeBtn">Fechar</button>
+        <button class="pill-btn" id="closeVideoBtn">Fechar</button>
       </div>
-      <div class="arcade-grid" id="arcadeGrid"></div>
+
+      <canvas id="videoCanvas" width="960" height="540"></canvas>
+
+      <div class="vid-controls-grid">
+        <label>Título / Tema do vídeo
+          <input type="text" id="vidTitleInput" class="modal-input" value="Projeto em Destaque" />
+        </label>
+        <label>Subtítulo / Legenda
+          <input type="text" id="vidSubInput" class="modal-input" value="Criado direto no navegador com R.iA" />
+        </label>
+        <label>Estilo visual
+          <select id="vidThemeSelect" class="modal-input">
+            <option value="aurora">Aurora escura</option>
+            <option value="sunset">Pôr do sol quente</option>
+            <option value="ocean">Azul profundo</option>
+            <option value="custom">Imagem de fundo anexada</option>
+          </select>
+        </label>
+        <label>Duração (segundos)
+          <input type="number" id="vidDurationInput" class="modal-input" min="3" max="20" value="6" />
+        </label>
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <button class="pill-btn" id="pickVidBgBtn">
+            <svg class="ico ico-sm"><use href="#i-image"/></svg>
+            <span>Escolher fundo</span>
+          </button>
+          <button class="pill-btn" id="previewVidBtn">
+            <svg class="ico ico-sm"><use href="#i-play"/></svg>
+            <span>Prévia</span>
+          </button>
+        </div>
+        <div class="row">
+          <button class="pill-btn" id="shareVidBtn">
+            <svg class="ico ico-sm"><use href="#i-share"/></svg>
+            <span>Compartilhar</span>
+          </button>
+          <button class="pill-btn primary" id="exportVidBtn">
+            <svg class="ico ico-sm"><use href="#i-download"/></svg>
+            <span>Exportar vídeo</span>
+          </button>
+        </div>
+      </div>
+      <div class="status-box" id="vidStatusBox">Pronto para gerar. Toque em Exportar vídeo para gravar e baixar o arquivo.</div>
     </div>
   </div>
 
-  <!-- VOICE OVERLAY -->
+  <!-- WEB EXPLORER MODAL -->
+  <div class="modal-backdrop" id="webModal">
+    <div class="modal-card wide">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <strong style="font-size:15px;">Navegador e Pesquisa</strong>
+          <div style="font-size:12px;color:var(--muted);">Abra uma URL ou pesquise um assunto no chat.</div>
+        </div>
+        <button class="pill-btn" id="closeWebBtn">Fechar</button>
+      </div>
+      <div class="web-bar">
+        <input type="text" id="webUrlInput" class="modal-input" style="flex:1;" placeholder="https://exemplo.com ou termo de pesquisa..." />
+        <button class="pill-btn primary" id="webGoBtn">Ir</button>
+        <button class="pill-btn" id="webExternalBtn">Nova aba</button>
+        <button class="pill-btn" id="webAskAiBtn">Pesquisar na IA</button>
+      </div>
+      <iframe id="webFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <div class="status-box">Alguns sites bloqueiam exibição dentro de janela embutida; nesse caso, use <b>Nova aba</b> ou <b>Pesquisar na IA</b>.</div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK MODAL -->
+  <div class="modal-backdrop" id="feedbackModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;">
+        <strong style="font-size:15px;">Enviar feedback</strong>
+        <button class="pill-btn" id="closeFeedbackBtn">Fechar</button>
+      </div>
+      <textarea id="feedbackTextInput" class="modal-input" placeholder="O que você achou ou como quer que eu melhore essa resposta?"></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="pill-btn primary" id="submitFeedbackBtn">Salvar e aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE CALL OVERLAY -->
   <div id="voiceCallOverlay">
-    <div style="font-size:13px;color:var(--muted);font-weight:500;">Conversa por voz</div>
+    <div style="font-size:13px;color:var(--muted);font-weight:500;">Chamada por voz</div>
     <div class="voice-orb-wrap">
       <div class="voice-orb listening" id="voiceOrb"></div>
       <div class="voice-status" id="voiceCallStatus">Ouvindo</div>
-      <div class="voice-caption" id="voiceCallCaption">Fale naturalmente.</div>
-      <select class="voice-sub-select" id="callVoiceQuickSelect" title="Voz">
-        <option value="female">Voz feminina</option>
-        <option value="male">Voz masculina</option>
-        <option value="auto">Automática</option>
-      </select>
+      <div class="voice-caption" id="voiceCallCaption">Pode falar.</div>
     </div>
     <div class="voice-controls">
-      <button class="v-btn" id="callInterruptBtn" title="Pausar fala">
-        <svg class="ico ico-lg"><use href="#i-pause"/></svg>
-      </button>
-      <button class="v-btn" id="callMuteBtn" title="Microfone">
-        <svg class="ico ico-lg"><use href="#i-mic"/></svg>
-      </button>
-      <button class="v-btn end" id="endCallBtn" title="Encerrar">
-        <svg class="ico ico-lg"><use href="#i-close"/></svg>
-      </button>
+      <button class="v-btn" id="callInterruptBtn" title="Pausar fala"><svg class="ico ico-lg"><use href="#i-pause"/></svg></button>
+      <button class="v-btn" id="callMuteBtn" title="Microfone"><svg class="ico ico-lg"><use href="#i-mic"/></svg></button>
+      <button class="v-btn end" id="endCallBtn" title="Encerrar"><svg class="ico ico-lg"><use href="#i-close"/></svg></button>
     </div>
   </div>
 
-  <!-- INSTALL & BACKUP MODAL -->
-  <div class="modal-backdrop" id="installModal">
-    <div class="modal-card">
-      <div class="row" style="justify-content:space-between;">
-        <strong style="font-size:15px;">Instalar e backup</strong>
-        <button class="pill-tool" id="closeInstallBtn">Fechar</button>
-      </div>
-      <button class="action-pill" id="nativeInstallBtn" style="display:none;width:100%;justify-content:center;">Instalar aplicativo</button>
-      <div class="status-box">
-        <b>Instalar na tela inicial:</b><br>
-        • iPhone (Safari): Compartilhar → Adicionar à Tela de Início.<br>
-        • Android (Chrome): Menu → Instalar aplicativo.
-      </div>
-      <div class="row">
-        <button class="pill-tool" id="exportBackupBtn" style="flex:1;justify-content:center;">Exportar backup</button>
-        <button class="pill-tool" id="importBackupBtn" style="flex:1;justify-content:center;">Importar backup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TEXTURE STUDIO MODAL -->
-  <div class="modal-backdrop" id="studioModal">
-    <div class="modal-card wide">
-      <div class="row" style="justify-content:space-between;">
-        <div>
-          <strong style="font-size:14.5px;">Texturas 3D</strong>
-          <div id="studioStatus" style="font-size:12px;color:var(--muted);">Gere mapas de superfície para cenas 3D.</div>
-        </div>
-        <button class="pill-tool" id="closeStudioBtn">Fechar</button>
-      </div>
-      <div class="studio-grid">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="row">
-            <input type="text" id="imgPrompt" class="modal-input" style="flex:1;padding:8px 11px;font-size:13.5px;" placeholder="Descreva uma textura..." />
-            <button class="action-pill" id="genAiImgBtn">Gerar</button>
-          </div>
-          <div class="row">
-            <button class="pill-tool proc-btn" data-type="stone">Pedra</button>
-            <button class="pill-tool proc-btn" data-type="wood">Madeira</button>
-            <button class="pill-tool proc-btn" data-type="metal">Metal</button>
-            <button class="pill-tool proc-btn" data-type="grass">Grama</button>
-            <button class="pill-tool proc-btn" data-type="lava">Lava</button>
-            <button class="pill-tool proc-btn" data-type="marble">Mármore</button>
-          </div>
-          <div class="row" style="font-size:12px;color:var(--muted);">
-            <label>Relevo <input type="range" id="normalStrength" min="0.5" max="6" step="0.1" value="2.5" /></label>
-            <label>Contraste <input type="range" id="contrastStrength" min="0.6" max="2" step="0.05" value="1.15" /></label>
-          </div>
-          <div class="maps-grid">
-            <div class="map-box"><span>Albedo</span><canvas id="albedoCanvas" width="512" height="512"></canvas></div>
-            <div class="map-box"><span>Normal</span><canvas id="normalCanvas" width="512" height="512"></canvas></div>
-            <div class="map-box"><span>Roughness</span><canvas id="roughnessCanvas" width="512" height="512"></canvas></div>
-          </div>
-          <button class="action-pill" id="attachTexBtn" style="width:100%;justify-content:center;">Anexar textura</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <canvas id="pbr3dCanvas"></canvas>
-          <div class="row" style="justify-content:center;">
-            <button class="pill-tool" id="shapeSphereBtn">Esfera</button>
-            <button class="pill-tool" id="shapeCubeBtn">Cubo</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-    /* PWA */
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#18181b"/><circle cx="96" cy="96" r="46" fill="none" stroke="#f4f4f5" stroke-width="10"/><circle cx="96" cy="96" r="12" fill="#f4f4f5"/></svg>`;
-      const manifest = {
-        name: 'R.iA',
-        short_name: 'R.iA',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#18181b',
-        theme_color: '#18181b',
-        icons: [{ src: 'data:image/svg+xml;base64,' + btoa(iconSvg), sizes: '192x192', type: 'image/svg+xml' }]
-      };
-      try { document.getElementById('pwaManifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })); } catch {}
-    })();
-
-    /* STORAGE */
-    const DB_NAME = 'ria_clean_studio_db';
-    const STORE_NAME = 'projects';
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-            req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function dbLoadAll() {
-      try {
-        const db = await openDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
-          req.onerror = () => resolve([]);
-        });
-      } catch {
-        try { return JSON.parse(localStorage.getItem('ria_clean_projects') || '[]'); } catch { return []; }
-      }
-    }
-    async function dbSaveAll(list) {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        store.clear();
-        list.slice(0, 30).forEach(item => store.put(item));
-      } catch {
-        try { localStorage.setItem('ria_clean_projects', JSON.stringify(list.slice(0, 8))); } catch {}
-      }
-    }
-
-    let deferredPrompt = null;
-    const nativeInstallBtn = document.getElementById('nativeInstallBtn');
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; nativeInstallBtn.style.display = 'inline-flex'; });
-    nativeInstallBtn.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; nativeInstallBtn.style.display = 'none'; };
-
-    /* ROUTER */
-    const RIA_AUTONOMOUS_ROUTER = {
+  <script>
+    /* ROUTER & AI ENGINE */
+    const RIA_ROUTER = {
       pool: [
-        { id: 'codex-qwen', label: 'Codex', family: 'codex', model: 'qwen-coder', role: 'code', endpoint: 'https://text.pollinations.ai/openai' },
-        { id: 'deepseek-r1', label: 'DeepSeek', family: 'codex', model: 'deepseek', role: 'code', endpoint: 'https://text.pollinations.ai/openai' },
-        { id: 'gpt-4o', label: 'GPT', family: 'gpt', model: 'openai', role: 'general', endpoint: 'https://text.pollinations.ai/openai' },
-        { id: 'gemini-pro', label: 'Gemini', family: 'gemini', model: 'gemini', role: 'general', endpoint: 'https://text.pollinations.ai/openai' },
-        { id: 'claude-sonnet', label: 'Claude', family: 'claude', model: 'claude', role: 'general', endpoint: 'https://text.pollinations.ai/openai' }
+        { id: 'gpt-4o', label: 'GPT', role: 'general', model: 'openai', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'gemini-pro', label: 'Gemini', role: 'general', model: 'gemini', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'claude-sonnet', label: 'Claude', role: 'creative', model: 'claude', endpoint: 'https://text.pollinations.ai/openai' },
+        { id: 'codex-qwen', label: 'Codex', role: 'code', model: 'qwen-coder', endpoint: 'https://text.pollinations.ai/openai' }
       ],
       health: {},
 
-      detectTaskType(text, hasCurrentCode) {
-        const t = text.toLowerCase();
-        const codeSignals = /(crie|criar|faz|fazer|gere|gerar|jogo|game|3d|site|página|pagina|html|código|codigo|corrija|erro|bug|adicione|melhore|fase|inimigo|chefão|chefao|carro|avião|aviao|ilha|corrida|fps|colisão|colisao)/;
-        if (hasCurrentCode || codeSignals.test(t)) return 'code';
-        return 'chat';
-      },
-
-      selectChain(preference, taskType) {
+      selectChain(preference) {
         let ordered = [...this.pool];
         if (preference !== 'auto') {
-          ordered.sort((a, b) => (a.family === preference ? -1 : b.family === preference ? 1 : 0));
-        } else if (taskType === 'code') {
-          ordered.sort((a, b) => (a.role === 'code' ? -1 : b.role === 'code' ? 1 : 0));
-        } else {
-          ordered.sort((a, b) => (a.role === 'general' ? -1 : b.role === 'general' ? 1 : 0));
+          ordered.sort((a, b) => (a.role === preference ? -1 : b.role === preference ? 1 : 0));
         }
         const now = Date.now();
         ordered.sort((a, b) => {
-          const fa = (this.health[a.id] && now - this.health[a.id] < 20000) ? 1 : 0;
-          const fb = (this.health[b.id] && now - this.health[b.id] < 20000) ? 1 : 0;
+          const fa = (this.health[a.id] && now - this.health[a.id] < 15000) ? 1 : 0;
+          const fb = (this.health[b.id] && now - this.health[b.id] < 15000) ? 1 : 0;
           return fa - fb;
         });
         return ordered;
       },
 
-      async ask({ preference = 'auto', systemPrompt, conversation, latestUserParts, hasCurrentCode, onChunk, onSwitchEngine }) {
+      async ask({ preference = 'auto', systemPrompt, conversation, latestUserParts, onChunk, onEngine }) {
+        const chain = this.selectChain(preference);
         const lastUserText = latestUserParts.find(p => p.text)?.text || '';
-        const taskType = this.detectTaskType(lastUserText, hasCurrentCode);
-        const chain = this.selectChain(preference, taskType);
+        const imgPart = latestUserParts.find(p => p.inlineData);
 
-        const formattedMessages = [{ role: 'system', content: systemPrompt }];
-        const recentConv = conversation.slice(-8);
-        recentConv.forEach((msg, idx) => {
-          if (idx === recentConv.length - 1) {
-            const imgPart = latestUserParts.find(p => p.inlineData);
-            if (imgPart) {
-              formattedMessages.push({
-                role: 'user',
-                content: [
-                  { type: 'text', text: lastUserText },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imgPart.inlineData.data}` } }
-                ]
-              });
-            } else {
-              formattedMessages.push({ role: 'user', content: lastUserText });
-            }
+        const messages = [{ role: 'system', content: systemPrompt }];
+        conversation.slice(-8).forEach((m, idx) => {
+          if (idx === conversation.slice(-8).length - 1 && imgPart) {
+            messages.push({
+              role: 'user',
+              content: [
+                { type: 'text', text: lastUserText },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imgPart.inlineData.data}` } }
+              ]
+            });
           } else {
-            formattedMessages.push({
-              role: msg.role === 'model' ? 'assistant' : 'user',
-              content: (msg.parts?.[0]?.text || '').slice(0, 2000)
+            messages.push({
+              role: m.role === 'model' ? 'assistant' : 'user',
+              content: (m.parts?.[0]?.text || '').slice(0, 2500)
             });
           }
         });
 
         let lastErr = null;
-        const timeoutMs = taskType === 'code' ? 24000 : 14000;
         for (const engine of chain) {
           try {
-            if (onSwitchEngine) onSwitchEngine(engine);
-            const text = await this._callWithTimeout(engine, formattedMessages, onChunk, timeoutMs);
-            if (text && text.trim().length > 1) {
+            if (onEngine) onEngine(engine);
+            const txt = await this._callEngine(engine, messages, onChunk, 12000);
+            if (txt && txt.trim()) {
               delete this.health[engine.id];
-              return { text, engine };
+              return { text: txt.trim(), engine };
             }
           } catch (err) {
             this.health[engine.id] = Date.now();
             lastErr = err;
           }
         }
-        throw lastErr || new Error('Servidores indisponíveis no momento.');
+        throw lastErr || new Error('Sem resposta dos motores.');
       },
 
-      async _callWithTimeout(engine, messages, onChunk, timeoutMs) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+      async _callEngine(engine, messages, onChunk, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
           const res = await fetch(engine.endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
+            signal: ctrl.signal,
             body: JSON.stringify({
               model: engine.model,
               messages,
@@ -1666,80 +721,56 @@
               seed: Math.floor(Math.random() * 999999)
             })
           });
-          if (!res.ok) throw new Error(`${engine.label} HTTP ${res.status}`);
-
-          const contentType = res.headers.get('content-type') || '';
-          if (!res.body || contentType.includes('application/json')) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const ct = res.headers.get('content-type') || '';
+          if (!res.body || ct.includes('application/json')) {
             const data = await res.json();
-            const txt = data?.choices?.[0]?.message?.content || '';
-            if (txt && onChunk) onChunk(txt);
-            return txt;
+            const out = data?.choices?.[0]?.message?.content || '';
+            if (out && onChunk) onChunk(out);
+            return out;
           }
-
           const reader = res.body.getReader();
           const decoder = new TextDecoder('utf-8');
-          let buffer = '', fullText = '';
-
+          let buf = '', full = '';
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop();
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop();
             for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith('data:')) continue;
-              const payload = trimmed.slice(5).trim();
-              if (!payload || payload === '[DONE]') continue;
+              const t = line.trim();
+              if (!t.startsWith('data:')) continue;
+              const p = t.slice(5).trim();
+              if (!p || p === '[DONE]') continue;
               try {
-                const parsed = JSON.parse(payload);
-                const delta = parsed?.choices?.[0]?.delta?.content || parsed?.choices?.[0]?.message?.content || '';
-                if (delta) {
-                  fullText += delta;
-                  if (onChunk) onChunk(fullText);
-                }
+                const j = JSON.parse(p);
+                const d = j?.choices?.[0]?.delta?.content || j?.choices?.[0]?.message?.content || '';
+                if (d) { full += d; if (onChunk) onChunk(full); }
               } catch {}
             }
           }
-          return fullText;
+          return full;
         } finally {
           clearTimeout(timer);
         }
       }
     };
 
-    const SYSTEM_PROMPT = `Você é R.iA, uma assistente inteligente, objetiva e natural em português.
+    const SYSTEM_PROMPT = `Você é a R.iA, uma assistente completa, inteligente, objetiva e prestativa em português.
+Ajude o usuário em conversas, pesquisas, análises, redação, processamento de texto/imagens/arquivos e ideias.
+Seja clara, natural e direta. Nunca use emojis nos textos de resposta; mantenha a escrita limpa.`;
 
-REGRAS:
-1. Em conversa normal, perguntas ou ideias, responda de forma clara, humana e direta SEM gerar código HTML. Em voz, seja fluida e sem símbolos ou emojis.
-2. Só gere código HTML completo dentro de \`\`\`html ... \`\`\` quando o usuário pedir explicitamente para criar, montar ou alterar um jogo, site, app ou ferramenta visual.
-3. Quando criar ou modificar um jogo ou app:
-   - Escreva 1 a 2 frases curtas explicando o resultado.
-   - Entregue o código funcional em um único bloco \`\`\`html ... \`\`\`.
-   - Use Three.js com o importmap padrão quando for cena 3D e suporte a toque/joystick mobile.`;
-
-    /* DOM */
+    /* DOM & STATE */
     const sidebar = document.getElementById('sidebar');
     const sidebarBackdrop = document.getElementById('sidebarBackdrop');
     const historyList = document.getElementById('historyList');
-    const modelEl = document.getElementById('modelSelect');
+    const modelSelect = document.getElementById('modelSelect');
     const voiceGenderSelect = document.getElementById('voiceGenderSelect');
-    const voiceSpecificSelect = document.getElementById('voiceSpecificSelect');
-    const callVoiceQuickSelect = document.getElementById('callVoiceQuickSelect');
-    const activeBrainLabel = document.getElementById('activeBrainLabel');
-    const autoHealToggle = document.getElementById('autoHealToggle');
     const ttsToggle = document.getElementById('ttsToggle');
-    const autoOpenToggle = document.getElementById('autoOpenToggle');
     const quickVoiceBtn = document.getElementById('quickVoiceBtn');
-    const openAppPillBtn = document.getElementById('openAppPillBtn');
-    const openAppPillLabel = document.getElementById('openAppPillLabel');
+    const activeBrainLabel = document.getElementById('activeBrainLabel');
 
-    const arcadeModal = document.getElementById('arcadeModal');
-    const arcadeGrid = document.getElementById('arcadeGrid');
-    const installModal = document.getElementById('installModal');
-
-    const chatView = document.getElementById('chatView');
-    const previewView = document.getElementById('previewView');
     const chatScroll = document.getElementById('chatScroll');
     const chatContainer = document.getElementById('chatContainer');
     const welcomeBox = document.getElementById('welcomeBox');
@@ -1749,502 +780,163 @@ REGRAS:
     const sendBtn = document.getElementById('sendBtn');
 
     const plusSheet = document.getElementById('plusSheet');
-    const moreSheet = document.getElementById('moreSheet');
-    const sheetEvolveWrap = document.getElementById('sheetEvolveWrap');
-
+    const mediaInput = document.getElementById('mediaInput');
     const attachedRow = document.getElementById('attachedRow');
-    const attachedVisionPill = document.getElementById('attachedVisionPill');
-    const attachedVisionThumb = document.getElementById('attachedVisionThumb');
-    const attachedTexPill = document.getElementById('attachedTexPill');
-    const attachedThumb = document.getElementById('attachedThumb');
-    const attachedLabel = document.getElementById('attachedLabel');
+    const attachedImgPill = document.getElementById('attachedImgPill');
+    const attachedImgThumb = document.getElementById('attachedImgThumb');
+    const attachedImgName = document.getElementById('attachedImgName');
     const attachedFilePill = document.getElementById('attachedFilePill');
     const attachedFileName = document.getElementById('attachedFileName');
 
-    const previewFrame = document.getElementById('previewFrame');
-    const codeDrawer = document.getElementById('codeDrawer');
-    const tweaksDrawer = document.getElementById('tweaksDrawer');
-    const codeView = document.getElementById('codeView');
-    const fixErrorBtn = document.getElementById('fixErrorBtn');
-    const undoBtn = document.getElementById('undoBtn');
-    const recordBtn = document.getElementById('recordBtn');
-
-    const engineTemplate = document.getElementById('engineTemplate').textContent;
-
-    let projects = [];
-    let activeProjectId = null;
+    let sessions = JSON.parse(localStorage.getItem('ria_full_sessions_v1') || '[]');
+    let activeSessionId = null;
     let conversation = [];
-    let currentHtml = '';
-    let versionHistory = [];
-    let attachedTextures = null;
-    let attachedVisionImage = null;
-    let attachedCodeFile = null;
+    let attachedImage = null;
+    let attachedFile = null;
     let isBusy = false;
-    let lastGameError = '';
-    let incompleteCodeBuffer = '';
-    let autoHealUsedForTurn = false;
-    let lastLoadTime = 0;
+    let feedbackTarget = null;
+    let lastGeneratedVideoUrl = '';
 
-    (async function initStorage() {
-      projects = await dbLoadAll();
+    function saveSessions() {
+      try { localStorage.setItem('ria_full_sessions_v1', JSON.stringify(sessions.slice(0, 30))); } catch {}
       renderHistory();
-    })();
-
-    function syncProjectTrigger() {
-      const hasProject = Boolean(currentHtml);
-      openAppPillBtn.classList.toggle('visible', hasProject);
     }
 
-    function openAppView(htmlToLoad = '') {
-      if (htmlToLoad && htmlToLoad !== currentHtml) {
-        currentHtml = htmlToLoad;
-        codeView.textContent = htmlToLoad;
-        loadIntoPreview(htmlToLoad);
-      } else if (currentHtml && !previewFrame.srcdoc) {
-        codeView.textContent = currentHtml;
-        loadIntoPreview(currentHtml);
+    function renderHistory() {
+      historyList.innerHTML = '';
+      sessions.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'history-item' + (s.id === activeSessionId ? ' active' : '');
+        const span = document.createElement('span');
+        span.className = 'title';
+        span.textContent = s.title || 'Conversa';
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.innerHTML = '<svg class="ico ico-sm"><use href="#i-close"/></svg>';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          sessions = sessions.filter(x => x.id !== s.id);
+          if (activeSessionId === s.id) startNewChat();
+          saveSessions();
+        };
+        el.append(span, del);
+        el.onclick = () => { loadSession(s.id); closeSidebar(); };
+        historyList.appendChild(el);
+      });
+    }
+
+    function startNewChat() {
+      activeSessionId = null;
+      conversation = [];
+      chatContainer.innerHTML = '';
+      chatContainer.appendChild(welcomeBox);
+      welcomeBox.style.display = 'block';
+      renderHistory();
+    }
+
+    function loadSession(id) {
+      const s = sessions.find(x => x.id === id);
+      if (!s) return;
+      activeSessionId = s.id;
+      conversation = s.conversation || [];
+      chatContainer.innerHTML = '';
+      welcomeBox.style.display = 'none';
+      conversation.forEach(m => {
+        if (m.role === 'user') addUserBubble(m.parts[0].text, m.imgUrl || '');
+        else {
+          const ui = addAiBubble(m.parts[0].text, m.engineLabel || '', m.rating || null);
+          if (m.imageUrl) appendImageCard(ui.wrap, m.imageUrl, m.imagePrompt || 'Imagem');
+        }
+      });
+      renderHistory();
+    }
+
+    function persistCurrentTurn(titleHint) {
+      if (!activeSessionId) {
+        activeSessionId = 's_' + Date.now();
+        sessions.unshift({ id: activeSessionId, title: (titleHint || 'Conversa').slice(0, 32), conversation: [] });
       }
-      if (!currentHtml) return;
-      syncProjectTrigger();
-      chatView.style.display = 'none';
-      previewView.style.display = 'flex';
+      const s = sessions.find(x => x.id === activeSessionId);
+      if (s) s.conversation = conversation;
+      saveSessions();
     }
 
-    function returnToChatView() {
-      previewView.classList.remove('simulated-fullscreen');
-      previewView.style.display = 'none';
-      chatView.style.display = 'flex';
-      syncProjectTrigger();
-    }
-
-    openAppPillBtn.onclick = () => openAppView();
-    document.getElementById('backToChatBtn').onclick = returnToChatView;
-
-    /* BACKUP */
-    const backupInput = document.getElementById('backupInput');
-    document.getElementById('openInstallFromSideBtn').onclick = () => { closeSidebar(); installModal.classList.add('open'); };
-    document.getElementById('closeInstallBtn').onclick = () => installModal.classList.remove('open');
-    document.getElementById('exportBackupBtn').onclick = () => {
-      const file = new File([JSON.stringify({ version: 9, projects }, null, 2)], 'ria-backup.json', { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ title: 'Backup R.iA', files: [file] }).catch(() => dlBlob(file));
-      else dlBlob(file);
-    };
-    function dlBlob(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); }
-    document.getElementById('importBackupBtn').onclick = () => backupInput.click();
-    backupInput.onchange = async (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      try {
-        const parsed = JSON.parse(await f.text());
-        const list = Array.isArray(parsed) ? parsed : (parsed.projects || []);
-        const ids = new Set(projects.map(p => p.id));
-        list.forEach(p => { if (p && p.id && !ids.has(p.id)) projects.push(p); });
-        await saveProjects();
-        alert(`Backup restaurado (${projects.length} itens).`);
-      } catch { alert('Arquivo inválido.'); }
-      backupInput.value = '';
-    };
+    document.getElementById('newChatBtn').onclick = () => { startNewChat(); closeSidebar(); };
+    document.getElementById('topNewBtn').onclick = startNewChat;
 
     function openSidebar() { sidebar.classList.remove('collapsed'); sidebarBackdrop.classList.add('open'); }
     function closeSidebar() { sidebar.classList.add('collapsed'); sidebarBackdrop.classList.remove('open'); }
     document.getElementById('toggleSidebarBtn').onclick = () => sidebar.classList.contains('collapsed') ? openSidebar() : closeSidebar();
     sidebarBackdrop.onclick = closeSidebar;
 
-    function syncSendButton() {
-      const hasText = promptInput.value.trim().length > 0;
-      sendBtn.style.display = hasText ? 'inline-flex' : 'none';
-      openCallBtn.style.display = hasText ? 'none' : 'inline-flex';
+    function syncComposer() {
+      const has = promptInput.value.trim().length > 0;
+      sendBtn.style.display = has ? 'inline-flex' : 'none';
+      openCallBtn.style.display = has ? 'none' : 'inline-flex';
       promptInput.style.height = 'auto';
       promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + 'px';
     }
-    promptInput.addEventListener('input', syncSendButton);
-    window.usePrompt = (text) => { promptInput.value = text; syncSendButton(); promptInput.focus(); };
+    promptInput.addEventListener('input', syncComposer);
+    window.runStarter = (txt) => { promptInput.value = txt; syncComposer(); sendMessage(); };
 
-    document.getElementById('plusBtn').onclick = () => {
-      sheetEvolveWrap.style.display = currentHtml ? 'block' : 'none';
-      plusSheet.classList.add('open');
-    };
+    /* PLUS SHEET & ATTACHMENTS */
+    document.getElementById('plusBtn').onclick = () => plusSheet.classList.add('open');
     plusSheet.onclick = (e) => { if (e.target === plusSheet) plusSheet.classList.remove('open'); };
-    document.getElementById('morePreviewBtn').onclick = () => moreSheet.classList.add('open');
-    moreSheet.onclick = (e) => { if (e.target === moreSheet) moreSheet.classList.remove('open'); };
-    window.quickEvolveSheet = (inst) => {
+    document.getElementById('sheetAttachBtn').onclick = () => { plusSheet.classList.remove('open'); mediaInput.click(); };
+    document.getElementById('sheetGenImgBtn').onclick = () => {
       plusSheet.classList.remove('open');
-      returnToChatView();
-      if (!isBusy) { promptInput.value = inst; sendMessage(false); }
+      const p = promptInput.value.trim() || prompt('Descreva a imagem que você quer gerar:');
+      if (p) generateImageToChat(p);
     };
-
-    const photoInput = document.getElementById('photoInput');
-    const codeFileInput = document.getElementById('codeFileInput');
-    document.getElementById('menuDrawBtn').onclick = () => { plusSheet.classList.remove('open'); drawModal.classList.add('open'); };
-    document.getElementById('menuPhotoBtn').onclick = () => { plusSheet.classList.remove('open'); photoInput.click(); };
-    document.getElementById('menuFileBtn').onclick = () => { plusSheet.classList.remove('open'); codeFileInput.click(); };
-    document.getElementById('menuStudioBtn').onclick = () => { plusSheet.classList.remove('open'); studioModal.classList.add('open'); };
+    document.getElementById('sheetVideoBtn').onclick = () => { plusSheet.classList.remove('open'); openVideoStudio(); };
+    document.getElementById('sheetWebBtn').onclick = () => { plusSheet.classList.remove('open'); openWebExplorer(); };
 
     function updateAttachedRow() {
-      const hasAny = attachedVisionPill.style.display !== 'none' || attachedTexPill.style.display !== 'none' || attachedFilePill.style.display !== 'none';
-      attachedRow.style.display = hasAny ? 'flex' : 'none';
+      const any = attachedImgPill.style.display !== 'none' || attachedFilePill.style.display !== 'none';
+      attachedRow.style.display = any ? 'flex' : 'none';
     }
 
-    codeFileInput.onchange = async (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const text = await file.text();
-        attachedCodeFile = { name: file.name, content: text.slice(0, 35000) };
+    mediaInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          attachedImage = { base64: dataUrl.split(',')[1], dataUrl, name: file.name };
+          attachedImgThumb.src = dataUrl;
+          attachedImgName.textContent = file.name;
+          attachedImgPill.style.display = 'inline-flex';
+          updateAttachedRow();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const text = await file.text().catch(() => '');
+        attachedFile = { name: file.name, content: text.slice(0, 12000) };
         attachedFileName.textContent = file.name;
         attachedFilePill.style.display = 'inline-flex';
         updateAttachedRow();
-        if (/\.html?$/i.test(file.name)) {
-          pushVersion(currentHtml);
-          currentHtml = text;
-          codeView.textContent = text;
-          loadIntoPreview(text);
-          syncProjectTrigger();
-        }
-      } catch { alert('Não foi possível ler o arquivo.'); }
-      codeFileInput.value = '';
-    };
-    document.getElementById('detachFileBtn').onclick = () => { attachedCodeFile = null; attachedFilePill.style.display = 'none'; updateAttachedRow(); };
-    document.getElementById('detachVisionBtn').onclick = () => { attachedVisionImage = null; attachedVisionPill.style.display = 'none'; updateAttachedRow(); };
-
-    /* DRAW */
-    const drawModal = document.getElementById('drawModal');
-    const drawCanvas = document.getElementById('drawCanvas');
-    const dCtx = drawCanvas.getContext('2d');
-    const brushSizeEl = document.getElementById('brushSize');
-    let drawColor = '#ffffff', isDrawing = false, drawStrokes = [];
-    function resetDrawCanvas() { dCtx.fillStyle = '#0f172a'; dCtx.fillRect(0, 0, 512, 512); }
-    resetDrawCanvas();
-    document.getElementById('closeDrawBtn').onclick = () => drawModal.classList.remove('open');
-    document.querySelectorAll('#colorSwatches .swatch').forEach(sw => sw.onclick = () => {
-      document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active'));
-      sw.classList.add('active');
-      drawColor = sw.dataset.col;
-    });
-    function getDrawPos(e) {
-      const r = drawCanvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * (512 / r.width), y: (e.clientY - r.top) * (512 / r.height) };
-    }
-    drawCanvas.addEventListener('pointerdown', (e) => {
-      drawStrokes.push(dCtx.getImageData(0,0,512,512));
-      if (drawStrokes.length > 15) drawStrokes.shift();
-      isDrawing = true;
-      drawCanvas.setPointerCapture(e.pointerId);
-      const p = getDrawPos(e);
-      dCtx.beginPath();
-      dCtx.moveTo(p.x, p.y);
-      dCtx.strokeStyle = drawColor;
-      dCtx.lineWidth = parseInt(brushSizeEl.value, 10);
-      dCtx.lineCap = 'round';
-      dCtx.lineJoin = 'round';
-    });
-    drawCanvas.addEventListener('pointermove', (e) => { if (!isDrawing) return; const p = getDrawPos(e); dCtx.lineTo(p.x, p.y); dCtx.stroke(); });
-    drawCanvas.addEventListener('pointerup', () => isDrawing = false);
-    drawCanvas.addEventListener('pointercancel', () => isDrawing = false);
-    document.getElementById('drawUndoBtn').onclick = () => { if (drawStrokes.length) dCtx.putImageData(drawStrokes.pop(), 0, 0); };
-    document.getElementById('drawClearBtn').onclick = () => { drawStrokes.push(dCtx.getImageData(0,0,512,512)); resetDrawCanvas(); };
-    document.getElementById('drawSendVisionBtn').onclick = () => {
-      const dataUrl = drawCanvas.toDataURL('image/jpeg', 0.85);
-      attachedVisionImage = { base64: dataUrl.split(',')[1], dataUrl };
-      attachedVisionThumb.src = dataUrl;
-      attachedVisionPill.style.display = 'inline-flex';
-      updateAttachedRow();
-      drawModal.classList.remove('open');
-      if (!promptInput.value.trim()) promptInput.value = 'Veja este esboço e crie algo baseado nele.';
-      syncSendButton();
-      promptInput.focus();
-    };
-    document.getElementById('drawSendTexBtn').onclick = () => {
-      sCtx.drawImage(drawCanvas, 0, 0, 512, 512);
-      processPBRMaps();
-      attachCurrentMaps('Esboço 3D');
-      drawModal.classList.remove('open');
-    };
-
-    /* PHOTO CHOICE */
-    const photoChoiceModal = document.getElementById('photoChoiceModal');
-    const choicePhotoPreview = document.getElementById('choicePhotoPreview');
-    let pendingPhotoData = null;
-    photoInput.onchange = async (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const bmp = await createImageBitmap(file);
-        const tmp = document.createElement('canvas');
-        const scale = Math.min(1, 512 / Math.max(bmp.width, bmp.height));
-        tmp.width = Math.round(bmp.width * scale);
-        tmp.height = Math.round(bmp.height * scale);
-        tmp.getContext('2d').drawImage(bmp, 0, 0, tmp.width, tmp.height);
-        const dataUrl = tmp.toDataURL('image/jpeg', 0.84);
-        pendingPhotoData = { bmp, dataUrl, base64: dataUrl.split(',')[1] };
-        choicePhotoPreview.src = dataUrl;
-        photoChoiceModal.classList.add('open');
-      } catch { alert('Não foi possível ler essa imagem.'); }
-      photoInput.value = '';
-    };
-    document.getElementById('closePhotoChoiceBtn').onclick = () => { pendingPhotoData = null; photoChoiceModal.classList.remove('open'); };
-    function applyPendingAsVision() {
-      if (!pendingPhotoData) return;
-      attachedVisionImage = { base64: pendingPhotoData.base64, dataUrl: pendingPhotoData.dataUrl };
-      attachedVisionThumb.src = pendingPhotoData.dataUrl;
-      attachedVisionPill.style.display = 'inline-flex';
-      updateAttachedRow();
-    }
-    function applyPendingAsTexture() {
-      if (!pendingPhotoData) return;
-      const bmp = pendingPhotoData.bmp, sz = Math.min(bmp.width, bmp.height);
-      sCtx.drawImage(bmp, (bmp.width - sz) / 2, (bmp.height - sz) / 2, sz, sz, 0, 0, 512, 512);
-      processPBRMaps();
-      attachCurrentMaps('Imagem 3D');
-    }
-    document.getElementById('choiceVisionBtn').onclick = () => { applyPendingAsVision(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; promptInput.focus(); };
-    document.getElementById('choiceTextureBtn').onclick = () => { applyPendingAsTexture(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; };
-    document.getElementById('choiceBothBtn').onclick = () => { applyPendingAsVision(); applyPendingAsTexture(); photoChoiceModal.classList.remove('open'); pendingPhotoData = null; };
-
-    /* PROJECTS / ARCADE */
-    document.getElementById('openArcadeSideBtn').onclick = () => { closeSidebar(); openArcade(); };
-    document.getElementById('closeArcadeBtn').onclick = () => arcadeModal.classList.remove('open');
-    function openArcade() {
-      arcadeGrid.innerHTML = '';
-      const games = projects.filter(p => p.html);
-      if (games.length === 0) {
-        arcadeGrid.innerHTML = '<p style="color:var(--muted);font-size:13px;">Nenhum jogo ou app criado ainda.</p>';
-      } else {
-        games.forEach(p => {
-          const card = document.createElement('div');
-          card.className = 'arcade-card';
-          const thumbHtml = p.thumb
-            ? `<img class="arcade-thumb" src="${p.thumb}" alt="" />`
-            : `<div class="arcade-thumb"><svg class="ico ico-lg"><use href="#i-grid"/></svg></div>`;
-          card.innerHTML = `${thumbHtml}<div class="arcade-body"><div class="arcade-title">${p.title || 'Projeto'}</div><div class="row"><button class="action-pill" style="flex:1;justify-content:center;padding:7px 10px;font-size:12px;" data-play="${p.id}">Abrir</button><button class="pill-tool" style="padding:5px 9px;" data-edit="${p.id}">Chat</button></div></div>`;
-          card.querySelector('[data-play]').onclick = () => {
-            loadProject(p.id, false);
-            arcadeModal.classList.remove('open');
-            openAppView(p.html);
-          };
-          card.querySelector('[data-edit]').onclick = () => {
-            loadProject(p.id, false);
-            arcadeModal.classList.remove('open');
-            returnToChatView();
-          };
-          arcadeGrid.appendChild(card);
-        });
       }
-      arcadeModal.classList.add('open');
-    }
-
-    function buildRunnableHtml(rawHtml, includeEngine = true) {
-      let extra = '';
-      if (attachedTextures) extra += `<script>window.STUDIO_TEXTURES = ${JSON.stringify(attachedTextures)};<\/script>\n`;
-      if (includeEngine) extra += `<script>\n${engineTemplate}\n<\/script>\n`;
-      if (!extra) return rawHtml;
-      return rawHtml.includes('<head>') ? rawHtml.replace('<head>', '<head>\n' + extra) : extra + rawHtml;
-    }
-
-    function loadIntoPreview(html) {
-      lastGameError = '';
-      fixErrorBtn.style.display = 'none';
-      lastLoadTime = Date.now();
-      previewFrame.srcdoc = buildRunnableHtml(html, true);
-      syncProjectTrigger();
-      setTimeout(pushLiveConfigToPreview, 350);
-    }
-
-    function pushVersion(oldHtml) {
-      if (oldHtml) {
-        versionHistory.push(oldHtml);
-        if (versionHistory.length > 10) versionHistory.shift();
-      }
-      undoBtn.style.display = versionHistory.length > 0 ? 'inline-flex' : 'none';
-    }
-    undoBtn.onclick = () => {
-      if (!versionHistory.length) return;
-      currentHtml = versionHistory.pop();
-      undoBtn.style.display = versionHistory.length > 0 ? 'inline-flex' : 'none';
-      codeView.textContent = currentHtml;
-      loadIntoPreview(currentHtml);
+      mediaInput.value = '';
     };
 
-    function dataUrlToFile(dataUrl, filename, mime) {
-      const arr = dataUrl.split(','), bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8 = new Uint8Array(n);
-      while (n--) u8[n] = bstr.charCodeAt(n);
-      return new File([u8], filename, { type: mime });
-    }
-    async function shareOrDownload(dataUrl, filename, mime) {
-      try {
-        const file = dataUrlToFile(dataUrl, filename, mime);
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: 'R.iA', files: [file] });
-          return;
-        }
-      } catch {}
-      const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click();
-    }
+    document.getElementById('detachImgBtn').onclick = () => { attachedImage = null; attachedImgPill.style.display = 'none'; updateAttachedRow(); };
+    document.getElementById('detachFileBtn').onclick = () => { attachedFile = null; attachedFilePill.style.display = 'none'; updateAttachedRow(); };
 
-    async function shareTextContent(rawText) {
-      const text = (rawText || '').trim();
-      if (!text) return;
-      try {
-        if (navigator.share) { await navigator.share({ title: 'R.iA', text }); return; }
-      } catch (err) { if (err && err.name === 'AbortError') return; }
-      try {
-        await navigator.clipboard.writeText(text);
-        alert('Texto copiado.');
-      } catch {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        alert('Texto copiado.');
-      }
-    }
-
-    window.addEventListener('message', (e) => {
-      if (!e.data) return;
-      if (e.data.type === 'STUDIO_GAME_ERROR') {
-        lastGameError = e.data.msg || 'Erro desconhecido';
-        if (autoHealToggle.checked && !autoHealUsedForTurn && !isBusy && (Date.now() - lastLoadTime < 5000)) {
-          autoHealUsedForTurn = true;
-          promptInput.value = `O projeto apresentou este erro ao iniciar: "${lastGameError}". Corrija mantendo tudo funcionando.`;
-          sendMessage(false, false, true);
-        } else fixErrorBtn.style.display = 'inline-flex';
-      } else if (e.data.type === 'STUDIO_AUTO_THUMB' && activeProjectId) {
-        const p = projects.find(x => x.id === activeProjectId);
-        if (p && e.data.dataUrl) { p.thumb = e.data.dataUrl; saveProjects(); }
-      } else if (e.data.type === 'STUDIO_SCREENSHOT_READY') shareOrDownload(e.data.dataUrl, 'captura-ria.png', 'image/png');
-      else if (e.data.type === 'STUDIO_RECORD_STATE') {
-        recordBtn.querySelector('span').textContent = e.data.recording ? 'Parar gravação' : 'Gravar tela';
-      } else if (e.data.type === 'STUDIO_VIDEO_READY') {
-        const ext = (e.data.mime || '').includes('mp4') ? 'mp4' : 'webm';
-        shareOrDownload(e.data.dataUrl, `gravacao-ria.${ext}`, e.data.mime || 'video/webm');
-      }
-    });
-
-    document.getElementById('screenshotBtn').onclick = () => {
-      moreSheet.classList.remove('open');
-      if (!currentHtml) return;
-      previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TAKE_SCREENSHOT' }, '*');
-    };
-    recordBtn.onclick = () => {
-      moreSheet.classList.remove('open');
-      if (!currentHtml) return;
-      previewFrame.contentWindow?.postMessage({ type: 'STUDIO_TOGGLE_RECORD' }, '*');
-    };
-
-    document.getElementById('landscapeBtn').onclick = async () => {
-      moreSheet.classList.remove('open');
-      previewView.classList.add('simulated-fullscreen');
-      try {
-        if (!document.fullscreenElement && previewView.requestFullscreen) await previewView.requestFullscreen();
-        await screen.orientation?.lock?.('landscape');
-      } catch {}
-    };
-    document.getElementById('exitFullscreenFab').onclick = () => {
-      previewView.classList.remove('simulated-fullscreen');
-      try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch {}
-    };
-
-    const cfgQuality = document.getElementById('cfgQuality');
-    const cfgSpeed = document.getElementById('cfgSpeed');
-    const cfgExposure = document.getElementById('cfgExposure');
-    const cfgFps = document.getElementById('cfgFps');
-    function pushLiveConfigToPreview() {
-      document.getElementById('cfgSpeedVal').textContent = parseFloat(cfgSpeed.value).toFixed(1) + 'x';
-      document.getElementById('cfgExpVal').textContent = parseFloat(cfgExposure.value).toFixed(2);
-      previewFrame.contentWindow?.postMessage({
-        type: 'STUDIO_UPDATE_CONFIG',
-        config: { quality: cfgQuality.value, speed: parseFloat(cfgSpeed.value), exposure: parseFloat(cfgExposure.value), showFps: cfgFps.checked }
-      }, '*');
-    }
-    [cfgQuality, cfgSpeed, cfgExposure, cfgFps].forEach(el => el.addEventListener('input', pushLiveConfigToPreview));
-
-    document.getElementById('tweaksBtn').onclick = () => { moreSheet.classList.remove('open'); codeDrawer.classList.remove('open'); tweaksDrawer.classList.toggle('open'); };
-    document.getElementById('closeTweaksBtn').onclick = () => tweaksDrawer.classList.remove('open');
-    document.getElementById('toggleCodeBtn').onclick = () => { moreSheet.classList.remove('open'); tweaksDrawer.classList.remove('open'); codeDrawer.classList.toggle('open'); };
-    document.getElementById('closeCodeBtn').onclick = () => codeDrawer.classList.remove('open');
-
-    fixErrorBtn.onclick = () => {
-      if (!lastGameError || isBusy) return;
-      returnToChatView();
-      promptInput.value = `O projeto apresentou este erro: "${lastGameError}". Corrija mantendo tudo funcionando.`;
-      sendMessage(false);
-    };
-    document.getElementById('reloadBtn').onclick = () => { if (!currentHtml) return; previewFrame.srcdoc = ''; setTimeout(() => loadIntoPreview(currentHtml), 30); };
-    document.getElementById('downloadBtn').onclick = () => { moreSheet.classList.remove('open'); if (!currentHtml) return; dlBlob(new File([buildRunnableHtml(currentHtml, true)], 'projeto-ria.html', { type: 'text/html' })); };
-    document.getElementById('shareGameBtn').onclick = async () => {
-      moreSheet.classList.remove('open'); if (!currentHtml) return;
-      const file = new File([buildRunnableHtml(currentHtml, true)], 'projeto-ria.html', { type: 'text/html' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ title: 'Projeto R.iA', files: [file] }); return; } catch {} }
-      dlBlob(file);
-    };
-
-    async function saveProjects() {
-      await dbSaveAll(projects);
-      renderHistory();
-    }
-    function renderHistory() {
-      historyList.innerHTML = '';
-      projects.forEach(p => {
-        const item = document.createElement('div');
-        item.className = 'history-item' + (p.id === activeProjectId ? ' active' : '');
-        const span = document.createElement('span');
-        span.className = 'title';
-        span.textContent = p.title || 'Conversa';
-        const del = document.createElement('button');
-        del.className = 'del';
-        del.innerHTML = '<svg class="ico ico-sm"><use href="#i-close"/></svg>';
-        del.onclick = async (e) => {
-          e.stopPropagation();
-          projects = projects.filter(x => x.id !== p.id);
-          if (activeProjectId === p.id) startNewProject();
-          await saveProjects();
-        };
-        item.append(span, del);
-        item.onclick = () => { loadProject(p.id, true); closeSidebar(); };
-        historyList.appendChild(item);
-      });
-    }
-    function startNewProject() {
-      activeProjectId = null; conversation = []; currentHtml = ''; versionHistory = []; incompleteCodeBuffer = '';
-      undoBtn.style.display = 'none'; fixErrorBtn.style.display = 'none';
-      previewFrame.srcdoc = ''; codeView.textContent = '';
-      chatContainer.innerHTML = ''; chatContainer.appendChild(welcomeBox); welcomeBox.style.display = 'block';
-      returnToChatView(); closeSidebar(); renderHistory();
-    }
-    function loadProject(id, goChat = true) {
-      const p = projects.find(x => x.id === id); if (!p) return;
-      activeProjectId = p.id;
-      conversation = p.conversation || [];
-      currentHtml = p.html || '';
-      versionHistory = [];
-      undoBtn.style.display = 'none';
-      incompleteCodeBuffer = '';
-      chatContainer.innerHTML = '';
-      welcomeBox.style.display = 'none';
-      conversation.forEach(m => {
-        if (m.role === 'user') addUserBubble(m.parts[0].text);
-        else addAiBubble(stripCodeFromChat(m.parts[0].text, true), Boolean(extractHtmlBlock(m.parts[0].text)), m.engineLabel || '');
-      });
-      if (currentHtml) { codeView.textContent = currentHtml; }
-      else { previewFrame.srcdoc = ''; }
-      syncProjectTrigger();
-      renderHistory();
-      if (goChat) returnToChatView();
-    }
-    document.getElementById('newChatBtn').onclick = startNewProject;
-    document.getElementById('topNewBtn').onclick = startNewProject;
-
+    /* BUBBLES & ACTIONS */
     function addUserBubble(text, imgUrl = '') {
       welcomeBox.style.display = 'none';
       const row = document.createElement('div'); row.className = 'msg-row user';
       const b = document.createElement('div'); b.className = 'msg-bubble-user';
       if (imgUrl) { const im = document.createElement('img'); im.className = 'msg-user-img'; im.src = imgUrl; b.appendChild(im); }
       b.appendChild(document.createTextNode(text));
-      row.appendChild(b); chatContainer.appendChild(row); chatScroll.scrollTop = chatScroll.scrollHeight;
+      row.appendChild(b);
+      chatContainer.appendChild(row);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
     }
 
-    function addAiBubble(initialText, withReadyCard = false, engineLabel = '') {
+    function addAiBubble(initialText, engineLabel = '', rating = null) {
+      welcomeBox.style.display = 'none';
       const row = document.createElement('div'); row.className = 'msg-row ai';
       const av = document.createElement('div'); av.className = 'ai-avatar';
       av.innerHTML = '<svg class="ico ico-sm"><use href="#i-sparkles"/></svg>';
@@ -2252,657 +944,546 @@ REGRAS:
       const content = document.createElement('div'); content.className = 'ai-content'; content.textContent = initialText;
       const actions = document.createElement('div'); actions.className = 'ai-actions';
 
-      const speakBtn = document.createElement('button');
-      speakBtn.className = 'mini-btn';
-      speakBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-vol-on"/></svg><span>Ouvir</span>';
-      speakBtn.onclick = () => {
-        unlockSpeechIOS();
-        if (window.speechSynthesis && window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-          speakBtn.querySelector('span').textContent = 'Ouvir';
-        } else {
-          speakBtn.querySelector('span').textContent = 'Parar';
-          speakText(content.textContent, true, () => { speakBtn.querySelector('span').textContent = 'Ouvir'; });
-        }
+      const goodBtn = document.createElement('button');
+      goodBtn.className = 'mini-btn' + (rating === 'good' ? ' active-good' : '');
+      goodBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-thumb-up"/></svg>';
+
+      const badBtn = document.createElement('button');
+      badBtn.className = 'mini-btn' + (rating === 'bad' ? ' active-bad' : '');
+      badBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-thumb-down"/></svg>';
+
+      goodBtn.onclick = () => {
+        goodBtn.classList.add('active-good');
+        badBtn.classList.remove('active-bad');
+        saveMessageRating(content.textContent, 'good');
+      };
+      badBtn.onclick = () => {
+        badBtn.classList.add('active-bad');
+        goodBtn.classList.remove('active-good');
+        saveMessageRating(content.textContent, 'bad');
+      };
+
+      const upgradeBtn = document.createElement('button');
+      upgradeBtn.className = 'mini-btn';
+      upgradeBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-sparkles"/></svg><span>Upgrade</span>';
+      upgradeBtn.onclick = () => {
+        if (isBusy) return;
+        promptInput.value = `Melhore e aprofunde esta resposta, deixando mais completa, clara e bem estruturada:\n\n"${content.textContent.slice(0, 800)}"`;
+        sendMessage();
+      };
+
+      const feedbackBtn = document.createElement('button');
+      feedbackBtn.className = 'mini-btn';
+      feedbackBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-edit"/></svg><span>Feedback</span>';
+      feedbackBtn.onclick = () => {
+        feedbackTarget = { contentEl: content, goodBtn, badBtn };
+        document.getElementById('feedbackTextInput').value = '';
+        document.getElementById('feedbackModal').classList.add('open');
+      };
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'mini-btn';
+      copyBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-copy"/></svg><span>Copiar</span>';
+      copyBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(content.textContent); copyBtn.querySelector('span').textContent = 'Copiado'; }
+        catch {}
       };
 
       const shareBtn = document.createElement('button');
       shareBtn.className = 'mini-btn';
-      shareBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-share"/></svg><span>Copiar / Enviar</span>';
-      shareBtn.onclick = () => shareTextContent(content.textContent);
+      shareBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-share"/></svg><span>Compartilhar</span>';
+      shareBtn.onclick = async () => {
+        try {
+          if (navigator.share) await navigator.share({ title: 'R.iA', text: content.textContent });
+          else await navigator.clipboard.writeText(content.textContent);
+        } catch {}
+      };
+
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'mini-btn';
+      dlBtn.innerHTML = '<svg class="ico ico-sm"><use href="#i-download"/></svg><span>Baixar</span>';
+      dlBtn.onclick = () => {
+        const blob = new Blob([content.textContent], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'resposta-ria.txt';
+        a.click();
+      };
 
       const brainTag = document.createElement('span');
       brainTag.className = 'engine-meta';
-      brainTag.textContent = engineLabel || 'Automático';
+      brainTag.textContent = engineLabel || 'R.iA';
 
-      actions.append(speakBtn, shareBtn, brainTag);
+      actions.append(goodBtn, badBtn, upgradeBtn, feedbackBtn, copyBtn, shareBtn, dlBtn, brainTag);
       wrap.append(content, actions);
       row.append(av, wrap);
       chatContainer.appendChild(row);
-      if (withReadyCard) attachPlayCard(wrap, 'ready');
       chatScroll.scrollTop = chatScroll.scrollHeight;
       return { content, wrap, brainTag };
     }
 
-    function attachPlayCard(wrapContainer, state) {
-      let card = wrapContainer.querySelector('.artifact-card');
-      if (!card) { card = document.createElement('div'); card.className = 'artifact-card'; wrapContainer.appendChild(card); }
-      if (state === 'ready') {
-        card.innerHTML = `<div><strong>Projeto pronto</strong><span>Abre em tela dedicada</span></div><button class="action-pill" onclick="openAppView()"><svg class="ico ico-sm"><use href="#i-play"/></svg><span>Abrir</span></button>`;
-      } else if (state === 'truncated') {
-        card.innerHTML = `<div><strong>Código incompleto</strong><span>Toque para continuar</span></div><button class="action-pill" onclick="continueTruncatedCode()">Continuar</button>`;
-      } else {
-        card.innerHTML = `<div><strong>Montando projeto</strong><span>Aguarde um instante</span></div>`;
-      }
+    function saveMessageRating(text, rating) {
+      const m = [...conversation].reverse().find(x => x.role === 'model' && (x.parts?.[0]?.text || '').trim() === text.trim());
+      if (m) { m.rating = rating; persistCurrentTurn(); }
     }
 
-    /* VOICE */
-    let speechUnlocked = false;
-    function unlockSpeechIOS() {
-      if (speechUnlocked || !('speechSynthesis' in window)) return;
+    function appendImageCard(wrap, url, title) {
+      const card = document.createElement('div');
+      card.className = 'media-card';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = title;
+      const foot = document.createElement('div');
+      foot.className = 'media-card-foot';
+      const lbl = document.createElement('span');
+      lbl.className = 'media-card-title';
+      lbl.textContent = title;
+      const btns = document.createElement('div');
+      btns.className = 'row';
+
+      const dl = document.createElement('button');
+      dl.className = 'mini-btn';
+      dl.innerHTML = '<svg class="ico ico-sm"><use href="#i-download"/></svg><span>Baixar</span>';
+      dl.onclick = () => { const a = document.createElement('a'); a.href = url; a.download = 'imagem-ria.jpg'; a.click(); };
+
+      const sh = document.createElement('button');
+      sh.className = 'mini-btn';
+      sh.innerHTML = '<svg class="ico ico-sm"><use href="#i-share"/></svg><span>Compartilhar</span>';
+      sh.onclick = async () => {
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const f = new File([blob], 'imagem-ria.jpg', { type: blob.type || 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
+          else if (navigator.share) await navigator.share({ url });
+        } catch {}
+      };
+
+      btns.append(dl, sh);
+      foot.append(lbl, btns);
+      card.append(img, foot);
+      wrap.appendChild(card);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    /* FEEDBACK MODAL */
+    document.getElementById('closeFeedbackBtn').onclick = () => document.getElementById('feedbackModal').classList.remove('open');
+    document.getElementById('submitFeedbackBtn').onclick = () => {
+      const fb = document.getElementById('feedbackTextInput').value.trim();
+      document.getElementById('feedbackModal').classList.remove('open');
+      if (!fb || !feedbackTarget || isBusy) return;
+      feedbackTarget.badBtn.classList.add('active-bad');
+      feedbackTarget.goodBtn.classList.remove('active-good');
+      promptInput.value = `Com base neste feedback: "${fb}", refaça a resposta anterior:\n\n"${feedbackTarget.contentEl.textContent.slice(0, 700)}"`;
+      sendMessage();
+    };
+
+    /* IMAGE GENERATION */
+    async function generateImageToChat(promptText) {
+      if (isBusy) return;
+      isBusy = true;
+      addUserBubble('Gerar imagem: ' + promptText);
+      const aiUi = addAiBubble('Gerando imagem...', 'Imagem');
+      conversation.push({ role: 'user', parts: [{ text: 'Gerar imagem: ' + promptText }] });
+
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 999999)}`;
+      const testImg = new Image();
+      testImg.onload = () => {
+        aiUi.content.textContent = 'Imagem gerada:';
+        appendImageCard(aiUi.wrap, url, promptText);
+        conversation.push({ role: 'model', parts: [{ text: 'Imagem gerada: ' + promptText }], engineLabel: 'Imagem', imageUrl: url, imagePrompt: promptText });
+        persistCurrentTurn(promptText);
+        isBusy = false;
+      };
+      testImg.onerror = () => {
+        aiUi.content.textContent = 'Não foi possível carregar a imagem agora. Tente novamente em instantes.';
+        isBusy = false;
+      };
+      testImg.src = url;
+    }
+
+    /* SEND MESSAGE */
+    async function sendMessage(fromCall = false) {
+      const rawText = promptInput.value.trim();
+      if (!rawText || isBusy) return;
+
+      const lower = rawText.toLowerCase();
+      if (!attachedImage && /^(gera|gerar|cria|criar|mostra|mostrar|faz|fazer)\s+(uma\s+)?imagem\s+(de|do|da|dos|das)\s+/i.test(rawText)) {
+        promptInput.value = '';
+        syncComposer();
+        const imgPrompt = rawText.replace(/^(gera|gerar|cria|criar|mostra|mostrar|faz|fazer)\s+(uma\s+)?imagem\s+(de|do|da|dos|das)\s+/i, '').trim();
+        await generateImageToChat(imgPrompt || rawText);
+        return;
+      }
+
+      isBusy = true;
+      promptInput.value = '';
+      syncComposer();
+
+      const imgSnap = attachedImage;
+      addUserBubble(rawText, imgSnap ? imgSnap.dataUrl : '');
+
+      let promptForModel = rawText;
+      if (attachedFile) promptForModel += `\n\n[Arquivo anexado "${attachedFile.name}":\n${attachedFile.content}\n]`;
+
+      const userParts = [{ text: promptForModel }];
+      if (imgSnap) userParts.push({ inlineData: { mimeType: 'image/jpeg', data: imgSnap.base64 } });
+
+      attachedImage = null; attachedImgPill.style.display = 'none';
+      attachedFile = null; attachedFilePill.style.display = 'none';
+      updateAttachedRow();
+
+      conversation.push({ role: 'user', parts: [{ text: rawText }], imgUrl: imgSnap ? imgSnap.dataUrl : '' });
+      const aiUi = addAiBubble('Pensando...', 'R.iA');
+
       try {
-        const u = new SpeechSynthesisUtterance('');
-        u.volume = 0;
-        window.speechSynthesis.speak(u);
-        speechUnlocked = true;
-      } catch {}
-    }
+        const res = await RIA_ROUTER.ask({
+          preference: modelSelect.value,
+          systemPrompt: SYSTEM_PROMPT,
+          conversation,
+          latestUserParts: userParts,
+          onEngine: (eng) => {
+            aiUi.brainTag.textContent = eng.label;
+            activeBrainLabel.textContent = eng.label + ' ativo';
+          },
+          onChunk: (partial) => {
+            aiUi.content.textContent = partial;
+            chatScroll.scrollTop = chatScroll.scrollHeight;
+          }
+        });
 
-    let cachedVoices = [];
-    const FEMALE_HINTS = ['luciana', 'camila', 'fernanda', 'mariana', 'heloisa', 'vitoria', 'vitória', 'beatriz', 'paula', 'carolina', 'juliana', 'raquel', 'francisca', 'female', 'woman', 'google português do brasil', 'siri'];
-    const MALE_HINTS = ['felipe', 'daniel', 'ricardo', 'bruno', 'rafael', 'lucas', 'pedro', 'gabriel', 'mateus', 'henrique', 'andre', 'andré', 'joao', 'joão', 'male', 'man'];
+        aiUi.content.textContent = res.text;
+        aiUi.brainTag.textContent = res.engine.label;
+        conversation.push({ role: 'model', parts: [{ text: res.text }], engineLabel: res.engine.label });
+        persistCurrentTurn(rawText);
 
-    function guessVoiceGender(voice) {
-      const name = (voice.name || '').toLowerCase();
-      if (MALE_HINTS.some(h => name.includes(h))) return 'male';
-      if (FEMALE_HINTS.some(h => name.includes(h))) return 'female';
-      return 'unknown';
-    }
-
-    function populateVoiceSelects() {
-      if (!('speechSynthesis' in window)) return;
-      cachedVoices = window.speechSynthesis.getVoices() || [];
-      const ptVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
-      const pool = ptVoices.length ? ptVoices : cachedVoices;
-      const currentSelected = voiceSpecificSelect.value;
-      voiceSpecificSelect.innerHTML = '<option value="">Padrão do estilo</option>';
-      pool.forEach((v, idx) => {
-        const opt = document.createElement('option');
-        opt.value = v.name || String(idx);
-        opt.textContent = `${v.name} (${v.lang || 'pt-BR'})`;
-        voiceSpecificSelect.appendChild(opt);
-      });
-      if (currentSelected) voiceSpecificSelect.value = currentSelected;
-    }
-
-    populateVoiceSelects();
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoiceSelects;
-
-    voiceGenderSelect.addEventListener('change', () => { callVoiceQuickSelect.value = voiceGenderSelect.value; voiceSpecificSelect.value = ''; });
-    callVoiceQuickSelect.addEventListener('change', () => { voiceGenderSelect.value = callVoiceQuickSelect.value; voiceSpecificSelect.value = ''; });
-
-    function pickBestVoice() {
-      if (!cachedVoices.length && 'speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
-      if (!cachedVoices.length) return { voice: null, pitch: 1.0, rate: 1.05 };
-      const specificName = voiceSpecificSelect.value;
-      if (specificName) {
-        const found = cachedVoices.find(v => v.name === specificName);
-        if (found) return { voice: found, pitch: 1.0, rate: 1.05 };
+        if (fromCall) {
+          setOrbState('speaking', 'Respondendo', res.text);
+          speakText(res.text, true, () => {
+            if (callActive && !callMuted) startCallListening();
+          });
+        } else {
+          speakText(res.text);
+        }
+      } catch {
+        const fallback = 'A conexão oscilou agora. Tente enviar novamente em alguns segundos.';
+        aiUi.content.textContent = fallback;
+        conversation.pop();
+        if (fromCall) {
+          setOrbState('speaking', 'Aviso', fallback);
+          speakText(fallback, true, () => {
+            if (callActive && !callMuted) startCallListening();
+          });
+        }
+      } finally {
+        isBusy = false;
       }
-      const ptBr = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().includes('pt-br'));
-      const ptAny = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
-      const candidates = ptBr.length ? ptBr : (ptAny.length ? ptAny : cachedVoices);
-      const genderPref = voiceGenderSelect.value || 'female';
-      if (genderPref === 'female') {
-        const fem = candidates.find(v => guessVoiceGender(v) === 'female');
-        return fem ? { voice: fem, pitch: 1.06, rate: 1.05 } : { voice: candidates[0] || null, pitch: 1.14, rate: 1.05 };
-      }
-      if (genderPref === 'male') {
-        const male = candidates.find(v => guessVoiceGender(v) === 'male');
-        if (male) return { voice: male, pitch: 0.94, rate: 1.03 };
-        const alt = candidates.find(v => guessVoiceGender(v) !== 'female') || candidates[candidates.length - 1] || null;
-        return { voice: alt, pitch: 0.82, rate: 1.02 };
-      }
-      return { voice: candidates[0] || null, pitch: 1.0, rate: 1.05 };
     }
 
-    function syncVoiceToggleUI() {
+    sendBtn.onclick = () => sendMessage(false);
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(false); }
+    });
+
+    /* VOICE & CALL */
+    function cleanSpeech(t) {
+      return (t || '').replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, ' ').replace(/[*_#`~>|]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function pickVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const pt = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      const pool = pt.length ? pt : voices;
+      if (!pool.length) return null;
+      const g = voiceGenderSelect.value;
+      if (g === 'male') return pool.find(v => /felipe|daniel|ricardo|bruno|rafael|lucas|pedro|male/i.test(v.name)) || pool[pool.length - 1];
+      if (g === 'female') return pool.find(v => /luciana|camila|fernanda|mariana|vitoria|vitória|juliana|female|siri|google/i.test(v.name)) || pool[0];
+      return pool[0];
+    }
+    function speakText(raw, force = false, onDone = null) {
+      if ((!ttsToggle.checked && !force) || !('speechSynthesis' in window)) { if (onDone) onDone(); return; }
+      const txt = cleanSpeech(raw);
+      if (!txt) { if (onDone) onDone(); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      const v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang || 'pt-BR'; } else u.lang = 'pt-BR';
+      u.rate = 1.06;
+      u.onend = () => { if (onDone) onDone(); };
+      u.onerror = () => { if (onDone) onDone(); };
+      window.speechSynthesis.speak(u);
+    }
+
+    function syncVoiceIcon() {
       const on = ttsToggle.checked;
       quickVoiceBtn.innerHTML = on ? '<svg class="ico"><use href="#i-vol-on"/></svg>' : '<svg class="ico"><use href="#i-vol-off"/></svg>';
       quickVoiceBtn.classList.toggle('muted-voice', !on);
       if (!on && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     }
-    ttsToggle.addEventListener('change', syncVoiceToggleUI);
-    quickVoiceBtn.onclick = () => { unlockSpeechIOS(); ttsToggle.checked = !ttsToggle.checked; syncVoiceToggleUI(); };
-    syncVoiceToggleUI();
-
-    function cleanTextForSpeech(raw) {
-      if (!raw) return '';
-      return raw
-        .replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, ' ')
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-        .replace(/https?:\/\/\S+/g, '')
-        .replace(/[*_#`~>|]/g, '')
-        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function speakText(rawText, force = false, onDone = null) {
-      if ((!ttsToggle.checked && !force) || !('speechSynthesis' in window)) { if (onDone) onDone(); return; }
-      const clean = cleanTextForSpeech(rawText);
-      if (!clean) { if (onDone) onDone(); return; }
-      window.speechSynthesis.cancel();
-      populateVoiceSelects();
-      const chosen = pickBestVoice();
-      const chunks = clean.match(/[^.!?]+[.!?]*/g) || [clean];
-      let doneCalled = false;
-      const finishOnce = () => {
-        if (!doneCalled) {
-          doneCalled = true;
-          if (onDone) onDone();
-        }
-      };
-      chunks.forEach((chunk, idx) => {
-        const t = chunk.trim(); if (!t) return;
-        const u = new SpeechSynthesisUtterance(t);
-        u.lang = chosen.voice?.lang || 'pt-BR';
-        if (chosen.voice) u.voice = chosen.voice;
-        u.pitch = chosen.pitch;
-        u.rate = chosen.rate;
-        if (idx === chunks.length - 1) {
-          u.onend = finishOnce;
-          u.onerror = finishOnce;
-        }
-        window.speechSynthesis.speak(u);
-      });
-    }
+    ttsToggle.onchange = syncVoiceIcon;
+    quickVoiceBtn.onclick = () => { ttsToggle.checked = !ttsToggle.checked; syncVoiceIcon(); };
+    syncVoiceIcon();
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null, isRecording = false;
+    let rec = null, isRec = false;
     if (SpeechRec) {
-      recognition = new SpeechRec();
-      recognition.lang = 'pt-BR';
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.onstart = () => { isRecording = true; micBtn.classList.add('recording'); promptInput.placeholder = 'Ouvindo...'; };
-      recognition.onresult = (e) => {
-        let f = '', iTxt = '';
-        for (let i = 0; i < e.results.length; i++) {
-          const p = e.results[i][0].transcript;
-          if (e.results[i].isFinal) { if (!f.endsWith(p.trim() + ' ')) f += p.trim() + ' '; }
-          else iTxt = p;
-        }
-        promptInput.value = (f + iTxt).trim();
-        syncSendButton();
+      rec = new SpeechRec();
+      rec.lang = 'pt-BR';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onstart = () => { isRec = true; micBtn.classList.add('recording'); promptInput.placeholder = 'Ouvindo...'; };
+      rec.onresult = (e) => {
+        let out = '';
+        for (let i = 0; i < e.results.length; i++) out += e.results[i][0].transcript;
+        promptInput.value = out.trim();
+        syncComposer();
       };
-      recognition.onend = () => {
-        isRecording = false;
-        micBtn.classList.remove('recording');
-        promptInput.placeholder = 'Pergunte qualquer coisa';
-        if (promptInput.value.trim().length > 1 && !isBusy) {
-          setTimeout(() => { if (!isBusy && promptInput.value.trim()) sendMessage(false); }, 180);
-        }
+      rec.onend = () => {
+        isRec = false; micBtn.classList.remove('recording'); promptInput.placeholder = 'Pergunte, pesquise ou peça imagem e vídeo...';
+        if (promptInput.value.trim().length > 1 && !isBusy) sendMessage(false);
       };
-      recognition.onerror = () => { isRecording = false; micBtn.classList.remove('recording'); promptInput.placeholder = 'Pergunte qualquer coisa'; };
+      rec.onerror = () => { isRec = false; micBtn.classList.remove('recording'); };
       micBtn.onclick = () => {
-        unlockSpeechIOS();
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        isRecording ? recognition.stop() : recognition.start();
+        isRec ? rec.stop() : rec.start();
       };
     } else {
-      micBtn.onclick = () => alert('Use o ditado do teclado do aparelho.');
+      micBtn.onclick = () => alert('Use o microfone do teclado do aparelho.');
     }
 
-    /* VOICE CALL */
     const voiceCallOverlay = document.getElementById('voiceCallOverlay');
     const voiceOrb = document.getElementById('voiceOrb');
     const voiceCallStatus = document.getElementById('voiceCallStatus');
     const voiceCallCaption = document.getElementById('voiceCallCaption');
     const callMuteBtn = document.getElementById('callMuteBtn');
-    const callInterruptBtn = document.getElementById('callInterruptBtn');
-    let callActive = false, callMuted = false, callRec = null, callRestartTimer = null, turnLock = false;
+    let callActive = false, callMuted = false, callRec = null;
 
-    function setOrbState(state, status, caption) {
+    function setOrbState(state, status, cap) {
       voiceOrb.className = 'voice-orb ' + state;
       voiceCallStatus.textContent = status;
-      if (caption !== undefined) voiceCallCaption.textContent = caption;
-    }
-
-    function scheduleNextCallListen(delay = 300) {
-      clearTimeout(callRestartTimer);
-      if (!callActive || callMuted || isBusy || turnLock) return;
-      callRestartTimer = setTimeout(() => {
-        if (callActive && !callMuted && !isBusy && !turnLock) startCallListening();
-      }, delay);
+      if (cap !== undefined) voiceCallCaption.textContent = cap;
     }
 
     function startCallListening() {
-      clearTimeout(callRestartTimer);
-      if (!callActive || callMuted || isBusy || turnLock) return;
-      if (!SpeechRec) {
-        setOrbState('', 'Ditado indisponível', 'Use o microfone do teclado no chat.');
-        return;
-      }
-      try { if (callRec) callRec.abort(); } catch {}
+      if (!callActive || callMuted || isBusy || !SpeechRec) return;
+      try { callRec?.abort(); } catch {}
       callRec = new SpeechRec();
       callRec.lang = 'pt-BR';
       callRec.interimResults = true;
       callRec.continuous = false;
-      callRec.maxAlternatives = 1;
-
-      let captured = '';
-      let sentFromTurn = false;
-
-      callRec.onstart = () => {
-        if (!turnLock) setOrbState('listening', 'Ouvindo', 'Pode falar.');
-      };
+      let heard = '', sent = false;
+      callRec.onstart = () => setOrbState('listening', 'Ouvindo', 'Pode falar.');
       callRec.onresult = (e) => {
-        let fin = '', inter = '';
-        for (let i = 0; i < e.results.length; i++) {
-          const p = e.results[i][0].transcript;
-          if (e.results[i].isFinal) { if (!fin.endsWith(p.trim() + ' ')) fin += p.trim() + ' '; }
-          else inter = p;
-        }
-        captured = (fin + inter).trim();
-        if (captured) voiceCallCaption.textContent = '“' + captured + '”';
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        heard = t.trim();
+        if (heard) voiceCallCaption.textContent = '“' + heard + '”';
       };
       callRec.onend = () => {
-        if (!callActive || sentFromTurn) return;
-        if (captured.length > 1 && !isBusy && !turnLock) {
-          sentFromTurn = true;
-          turnLock = true;
-          setOrbState('thinking', 'Pensando', '“' + captured + '”');
-          promptInput.value = captured;
+        if (!callActive || sent) return;
+        if (heard.length > 1 && !isBusy) {
+          sent = true;
+          setOrbState('thinking', 'Pensando', '“' + heard + '”');
+          promptInput.value = heard;
           sendMessage(true);
-        } else if (!isBusy && !callMuted && !turnLock) {
-          scheduleNextCallListen(220);
+        } else if (!callMuted) {
+          setTimeout(() => { if (callActive && !callMuted && !isBusy) startCallListening(); }, 250);
         }
       };
-      callRec.onerror = (ev) => {
-        if (!callActive || sentFromTurn) return;
-        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
-          setOrbState('', 'Microfone bloqueado', 'Permita o acesso ao microfone no navegador.');
-          return;
-        }
-        if (!callMuted && !isBusy && !turnLock) scheduleNextCallListen(550);
+      callRec.onerror = () => {
+        if (callActive && !callMuted && !sent) setTimeout(() => startCallListening(), 450);
       };
-
-      try { callRec.start(); } catch { scheduleNextCallListen(650); }
+      try { callRec.start(); } catch {}
     }
 
     openCallBtn.onclick = () => {
-      unlockSpeechIOS();
-      callActive = true;
-      callMuted = false;
-      turnLock = false;
-      callMuteBtn.innerHTML = '<svg class="ico ico-lg"><use href="#i-mic"/></svg>';
-      callVoiceQuickSelect.value = voiceGenderSelect.value;
+      callActive = true; callMuted = false;
       voiceCallOverlay.classList.add('open');
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       setOrbState('speaking', 'Conectado', 'Estou aqui.');
-      speakText('Oi, estou te ouvindo.', true, () => {
-        if (callActive && !callMuted) startCallListening();
-      });
+      speakText('Oi, estou te ouvindo.', true, () => startCallListening());
     };
-
-    callInterruptBtn.onclick = () => {
+    document.getElementById('callInterruptBtn').onclick = () => {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      turnLock = false;
-      if (callActive && !callMuted && !isBusy) startCallListening();
+      if (callActive && !callMuted) startCallListening();
     };
-
     voiceOrb.onclick = () => {
-      unlockSpeechIOS();
-      if (!callActive) return;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      turnLock = false;
-      if (!isBusy) startCallListening();
+      if (callActive && !callMuted) startCallListening();
     };
-
     callMuteBtn.onclick = () => {
       callMuted = !callMuted;
       callMuteBtn.innerHTML = callMuted ? '<svg class="ico ico-lg"><use href="#i-mic-off"/></svg>' : '<svg class="ico ico-lg"><use href="#i-mic"/></svg>';
-      if (callMuted) {
-        clearTimeout(callRestartTimer);
-        try { callRec?.abort(); } catch {}
-        setOrbState('', 'Microfone pausado', 'Toque no microfone para retomar.');
-      } else {
-        startCallListening();
-      }
+      if (callMuted) { try { callRec?.abort(); } catch {} setOrbState('', 'Microfone pausado', ''); }
+      else startCallListening();
     };
-
     document.getElementById('endCallBtn').onclick = () => {
       callActive = false;
-      turnLock = false;
-      clearTimeout(callRestartTimer);
       try { callRec?.abort(); } catch {}
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       voiceCallOverlay.classList.remove('open');
     };
 
-    function extractHtmlBlock(text) {
-      const fence = '\x60\x60\x60';
-      const regex = new RegExp(fence + '(?:html)?\\s*([\\s\\S]*?)' + fence, 'i');
-      const m = text.match(regex);
-      if (m && m[1]) return m[1].trim();
-      if (text.includes('<!DOCTYPE html') || text.includes('<html')) {
-        const start = text.indexOf('<!DOCTYPE') !== -1 ? text.indexOf('<!DOCTYPE') : text.indexOf('<html');
-        return text.slice(start).replace(new RegExp(fence, 'g'), '').trim();
-      }
-      return '';
-    }
-    function isHtmlTruncated(text) {
-      const hasStart = text.includes('<!DOCTYPE') || text.includes('<html') || text.includes('\x60\x60\x60html');
-      return hasStart && !text.toLowerCase().includes('</html>');
-    }
-    function stripCodeFromChat(text, finished = false) {
-      const fence = '\x60\x60\x60';
-      const idx = text.indexOf(fence);
-      if (idx !== -1) {
-        const intro = text.slice(0, idx).trim();
-        return intro || (finished ? 'Pronto.' : 'Gerando projeto...');
-      }
-      return text;
-    }
+    /* VIDEO STUDIO */
+    const videoModal = document.getElementById('videoModal');
+    const videoCanvas = document.getElementById('videoCanvas');
+    const vCtx = videoCanvas.getContext('2d');
+    const vidBgInput = document.getElementById('videoBgInput');
+    const vidStatusBox = document.getElementById('vidStatusBox');
+    let customBgImg = null;
+    let vidAnimId = null;
 
-    async function commitProjectUpdate(userPrompt, html) {
-      if (!activeProjectId) {
-        activeProjectId = 'proj_' + Date.now();
-        projects.unshift({ id: activeProjectId, title: userPrompt.slice(0, 32), conversation: [], html: '', thumb: '', updatedAt: Date.now() });
-      }
-      const p = projects.find(x => x.id === activeProjectId);
-      if (p) { p.conversation = conversation; if (html) p.html = html; p.updatedAt = Date.now(); }
-      await saveProjects();
-    }
+    function openVideoStudio() { videoModal.classList.add('open'); drawVideoFrame(0.35); }
+    document.getElementById('openVideoSideBtn').onclick = () => { closeSidebar(); openVideoStudio(); };
+    document.getElementById('topVideoBtn').onclick = openVideoStudio;
+    document.getElementById('closeVideoBtn').onclick = () => { cancelAnimationFrame(vidAnimId); videoModal.classList.remove('open'); };
 
-    window.continueTruncatedCode = async () => {
-      if (!incompleteCodeBuffer || isBusy) return;
-      const tail = incompleteCodeBuffer.slice(-260);
-      promptInput.value = `Continue o HTML exatamente de onde parou após:\n${tail}\nComplete até </html>.`;
-      await sendMessage(false, true);
+    document.getElementById('pickVidBgBtn').onclick = () => vidBgInput.click();
+    vidBgInput.onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const im = new Image();
+      im.onload = () => {
+        customBgImg = im;
+        document.getElementById('vidThemeSelect').value = 'custom';
+        drawVideoFrame(0.4);
+      };
+      im.src = URL.createObjectURL(f);
+      vidBgInput.value = '';
     };
 
-    function getEmergencyFallbackBuild(userLower) {
-      let weather = 'sunset';
-      if (userLower.includes('chuva')) weather = 'rain';
-      else if (userLower.includes('noite')) weather = 'night';
-      else if (userLower.includes('dia') || userLower.includes('sol')) weather = 'day';
+    function drawVideoFrame(progress) {
+      const w = videoCanvas.width, h = videoCanvas.height;
+      const theme = document.getElementById('vidThemeSelect').value;
+      const title = document.getElementById('vidTitleInput').value || 'R.iA Vídeo';
+      const sub = document.getElementById('vidSubInput').value || '';
 
-      if (userLower.includes('site') || userLower.includes('página') || userLower.includes('pagina')) {
-        return {
-          msg: 'Montei uma página inicial limpa e responsiva. Você já pode abrir na aba dedicada.',
-          html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif;background:#111114;color:#f4f4f5;text-align:center}header{padding:64px 20px;background:radial-gradient(circle at top,rgba(255,255,255,0.08),transparent 70%)}h1{font-size:clamp(26px,6vw,46px);margin-bottom:10px}p{color:#a1a1aa;max-width:480px;margin:0 auto 24px}.btn{background:#fff;color:#111;border:none;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}</style></head><body><header><h1>Projeto Pronto</h1><p>Estrutura base pronta para evoluir do seu jeito.</p><button class="btn" onclick="this.textContent='Ativo'">Iniciar</button></header></body></html>`
-        };
+      if (theme === 'custom' && customBgImg) {
+        vCtx.drawImage(customBgImg, 0, 0, w, h);
+        vCtx.fillStyle = 'rgba(0,0,0,0.45)';
+        vCtx.fillRect(0, 0, w, h);
+      } else {
+        const grad = vCtx.createLinearGradient(0, 0, w, h);
+        if (theme === 'sunset') { grad.addColorStop(0, '#4c1d95'); grad.addColorStop(0.5, '#be123c'); grad.addColorStop(1, '#ea580c'); }
+        else if (theme === 'ocean') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#0369a1'); grad.addColorStop(1, '#0d9488'); }
+        else { grad.addColorStop(0, '#111118'); grad.addColorStop(0.5, '#1e293b'); grad.addColorStop(1, '#09090b'); }
+        vCtx.fillStyle = grad;
+        vCtx.fillRect(0, 0, w, h);
       }
-      const mode = (userLower.includes('corrida') || userLower.includes('carro')) ? 'car' : (userLower.includes('avião') || userLower.includes('aviao') || userLower.includes('aéreo')) ? 'plane' : 'hero';
-      const labels = { car: 'Corrida 3D', plane: 'Voo 3D', hero: 'Exploração 3D' };
-      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}<\/script><style>body{margin:0;overflow:hidden;background:#09090b;font-family:system-ui,sans-serif;color:#fff;user-select:none;touch-action:none}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:600;z-index:50}.pill{background:rgba(24,24,27,.8);border:1px solid rgba(255,255,255,.16);padding:7px 12px;border-radius:999px;pointer-events:auto;color:#fff;cursor:pointer;font-size:12.5px}#overlay{position:fixed;inset:0;background:rgba(9,9,11,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:60}button.play{background:#fff;color:#111;border:none;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}.act{position:fixed;bottom:34px;right:20px;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.88);color:#111;border:none;font-weight:700;font-size:12px;z-index:50;touch-action:none}</style></head><body><div id="hud"><div class="pill">Pontos: <span id="sc">0</span></div><div style="display:flex;gap:6px;">${mode==='car'?'<button class="pill" id="gyroBtn">Giroscópio</button>':''}<button class="pill" id="muteBtn">Áudio</button></div></div><div id="overlay"><h1 style="font-size:22px;margin-bottom:8px;">${labels[mode]}</h1><p style="color:#a1a1aa;margin-bottom:18px;font-size:13.5px;">Use o controle esquerdo e arraste à direita para girar a câmera.</p><button class="play" id="startBtn">Começar</button></div><button class="act" id="actBtn">${mode==='hero'?'PULAR':'TURBO'}</button><script type="module">import * as THREE from 'three';import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';let actx=null,muted=false,playing=false,actionOn=false,gyroTilt=0,useGyro=false;function playNote(f,d=0.14,t='triangle',v=0.05){if(muted||!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}const scene=new THREE.Scene();window.STUDIO_ENGINE?.setWeather(THREE,scene,'${mode==='car'?'rain':weather}');const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,180);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);window.STUDIO_ENGINE?.bindRenderer(renderer);scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(18,30,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun,new THREE.HemisphereLight(0x93c5fd,0x0f172a,0.75));const ground=new THREE.Mesh(new THREE.CylinderGeometry(28,32,3,32),new THREE.MeshStandardMaterial({color:'${mode==='hero'?'#166534':'#18181b'}',roughness:0.8}));ground.position.y=-1.5;ground.receiveShadow=true;scene.add(ground);if(window.STUDIO_ENGINE){scene.add(window.STUDIO_ENGINE.createWater(THREE,180,-0.6));for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2;const obj=i%2===0?window.STUDIO_ENGINE.createTree(THREE):window.STUDIO_ENGINE.createBuilding(THREE,3,7,3);obj.position.set(Math.cos(a)*22,0,Math.sin(a)*22);scene.add(obj);}}const player=window.STUDIO_ENGINE?('${mode}'==='car'?window.STUDIO_ENGINE.createCar(THREE,0x10a37f):'${mode}'==='plane'?window.STUDIO_ENGINE.createPlane(THREE,0x38bdf8):window.STUDIO_ENGINE.createHero(THREE,0x10a37f)):new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x10a37f}));if('${mode}'==='plane')player.position.y=4;scene.add(player);let joy={x:0,y:0,strength:0},camYaw=0,camPitch=0.35,vy=0,grounded=true,score=0;window.STUDIO_ENGINE?.createJoystick(j=>{joy=j;});window.STUDIO_ENGINE?.createTouchLook((dx,dy)=>{camYaw-=dx;camPitch=Math.max(0.1,Math.min(1.1,camPitch+dy));});const act=document.getElementById('actBtn');act.addEventListener('pointerdown',()=>{actionOn=true;if('${mode}'==='hero'&&grounded){vy=0.28;grounded=false;playNote(380,0.15);}});act.addEventListener('pointerup',()=>actionOn=false);const gb=document.getElementById('gyroBtn');if(gb)gb.onclick=()=>{useGyro=!useGyro;gb.textContent=useGyro?'Giroscópio ON':'Giroscópio';if(useGyro)window.STUDIO_ENGINE?.enableGyro(t=>{gyroTilt=t;});};const gems=[],gemMat=new THREE.MeshPhysicalMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:1.2,roughness:0.15});function spawnGem(){const g=new THREE.Mesh(new THREE.OctahedronGeometry(0.75,0),gemMat);g.position.set((Math.random()-0.5)*36,'${mode}'==='plane'?4:1.2,(Math.random()-0.5)*36);g.castShadow=true;scene.add(g);gems.push(g);}for(let i=0;i<9;i++)spawnGem();const k={};addEventListener('keydown',e=>{k[e.key]=1;if(e.key===' ')actionOn=true;});addEventListener('keyup',e=>{k[e.key]=0;if(e.key===' ')actionOn=false;});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});document.getElementById('startBtn').onclick=()=>{actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();playing=true;document.getElementById('overlay').style.display='none';};document.getElementById('muteBtn').onclick=()=>{muted=!muted;document.getElementById('muteBtn').textContent=muted?'Mudo':'Áudio';};function loop(){requestAnimationFrame(loop);const t=performance.now()*0.001,spd=window.STUDIO_ENGINE?window.STUDIO_ENGINE.config.speed:1;if(playing){let mx=0,mz=0;if(joy.strength>0.08){mx=joy.x;mz=joy.y;}else{mx=(k.ArrowRight||k.d?1:0)-(k.ArrowLeft||k.a?1:0);mz=(k.ArrowDown||k.s?1:0)-(k.ArrowUp||k.w?1:0);}if(useGyro&&Math.abs(gyroTilt)>0.08)mx=gyroTilt;const sin=Math.sin(camYaw),cos=Math.cos(camYaw),wx=mx*cos+mz*sin,wz=mz*cos-mx*sin,mag=Math.min(1,Math.hypot(wx,wz)),boost=(actionOn&&'${mode}'!=='hero')?1.7:1.0;if(mag>0.05){player.rotation.y=Math.atan2(-wx,-wz);player.position.x=Math.max(-24,Math.min(24,player.position.x+wx*0.22*spd*boost));player.position.z=Math.max(-24,Math.min(24,player.position.z+wz*0.22*spd*boost));}if('${mode}'==='hero'){window.STUDIO_ENGINE?.animateHero(player,mag,t);player.position.y+=vy;if(player.position.y>0)vy-=0.015;else{player.position.y=0;vy=0;grounded=true;}}else if(player.userData.wheels){player.userData.wheels.forEach(w=>w.rotation.x+=mag*0.25*boost);}gems.forEach((g,i)=>{g.rotation.y+=0.04;if(g.position.distanceTo(player.position)<2.3){window.STUDIO_ENGINE?.createExplosion(THREE,scene,g.position,0x38bdf8);scene.remove(g);gems.splice(i,1);spawnGem();score+=10;document.getElementById('sc').textContent=score;playNote(720,0.14,'sine',0.1);}});}const dist=9.5;camera.position.lerp(new THREE.Vector3(player.position.x+Math.sin(camYaw)*Math.cos(camPitch)*dist,player.position.y+2+Math.sin(camPitch)*dist,player.position.z+Math.cos(camYaw)*Math.cos(camPitch)*dist),0.12);camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);renderer.render(scene,camera);}loop();<\/script></body></html>`;
-      return { msg: `Criei o protótipo de ${labels[mode]}. Toque em Abrir para ver em tela dedicada.`, html };
+
+      const cx = w * (0.2 + progress * 0.6);
+      const cy = h * (0.28 + Math.sin(progress * Math.PI * 2) * 0.08);
+      const glow = vCtx.createRadialGradient(cx, cy, 10, cx, cy, 220);
+      glow.addColorStop(0, 'rgba(255,255,255,0.22)');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      vCtx.fillStyle = glow;
+      vCtx.beginPath(); vCtx.arc(cx, cy, 220, 0, Math.PI * 2); vCtx.fill();
+
+      vCtx.fillStyle = '#ffffff';
+      vCtx.font = 'bold 46px -apple-system, BlinkMacSystemFont, sans-serif';
+      vCtx.textAlign = 'center';
+      vCtx.fillText(title, w / 2, h / 2 - 10);
+
+      vCtx.fillStyle = 'rgba(244,244,246,0.82)';
+      vCtx.font = '24px -apple-system, BlinkMacSystemFont, sans-serif';
+      vCtx.fillText(sub, w / 2, h / 2 + 42);
+
+      vCtx.fillStyle = 'rgba(255,255,255,0.25)';
+      vCtx.fillRect(80, h - 42, w - 160, 4);
+      vCtx.fillStyle = '#ffffff';
+      vCtx.fillRect(80, h - 42, (w - 160) * Math.min(1, Math.max(0, progress)), 4);
     }
 
-    async function sendMessage(fromCall = false, isContinuation = false, isAutoHeal = false) {
-      const text = promptInput.value.trim();
-      if (!text || isBusy) return;
-      unlockSpeechIOS();
-      isBusy = true;
-      promptInput.value = '';
-      syncSendButton();
-      if (!isContinuation && !isAutoHeal) autoHealUsedForTurn = false;
-
-      const visionSnap = attachedVisionImage;
-      if (!isContinuation && !isAutoHeal) addUserBubble(text, visionSnap ? visionSnap.dataUrl : '');
-
-      const aiUi = addAiBubble(
-        isAutoHeal ? 'Ajustando automaticamente...' : isContinuation ? 'Concluindo...' : 'Pensando...',
-        false
-      );
-      conversation.push({ role: 'user', parts: [{ text }] });
-
-      let promptForModel = text;
-      const looksLikeCodeEdit = RIA_AUTONOMOUS_ROUTER.detectTaskType(text, Boolean(currentHtml)) === 'code';
-      if (!isContinuation && currentHtml && looksLikeCodeEdit) {
-        promptForModel += `\n\n[CÓDIGO ATUAL:\n\x60\x60\x60html\n${currentHtml.slice(0, 18000)}\n\x60\x60\x60]`;
+    document.getElementById('previewVidBtn').onclick = () => {
+      cancelAnimationFrame(vidAnimId);
+      const dur = Math.max(2, Math.min(20, parseFloat(document.getElementById('vidDurationInput').value) || 6)) * 1000;
+      const start = performance.now();
+      vidStatusBox.textContent = 'Reproduzindo prévia...';
+      function step(now) {
+        const p = (now - start) / dur;
+        drawVideoFrame(p);
+        if (p < 1) vidAnimId = requestAnimationFrame(step);
+        else vidStatusBox.textContent = 'Prévia concluída.';
       }
-      if (attachedTextures) promptForModel += '\n[Textura 3D disponível em window.STUDIO_TEXTURES.]';
-      if (attachedCodeFile) promptForModel += `\n[Arquivo "${attachedCodeFile.name}":\n${attachedCodeFile.content.slice(0, 12000)}\n]`;
+      vidAnimId = requestAnimationFrame(step);
+    };
 
-      const userParts = [{ text: promptForModel }];
-      if (visionSnap) userParts.push({ inlineData: { mimeType: 'image/jpeg', data: visionSnap.base64 } });
-      attachedVisionImage = null;
-      attachedVisionPill.style.display = 'none';
-      updateAttachedRow();
+    document.getElementById('exportVidBtn').onclick = () => {
+      if (typeof MediaRecorder === 'undefined' || !videoCanvas.captureStream) {
+        vidStatusBox.textContent = 'Gravação de canvas não suportada neste navegador.';
+        return;
+      }
+      cancelAnimationFrame(vidAnimId);
+      const durSec = Math.max(2, Math.min(20, parseFloat(document.getElementById('vidDurationInput').value) || 6));
+      const stream = videoCanvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+      const recVid = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const chunks = [];
+      recVid.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recVid.onstop = () => {
+        const blob = new Blob(chunks, { type: recVid.mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        lastGeneratedVideoUrl = url;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'video-ria.webm';
+        a.click();
+        vidStatusBox.textContent = 'Vídeo exportado e baixado.';
+      };
 
-      if (!isContinuation) codeView.textContent = '';
+      const start = performance.now();
+      vidStatusBox.textContent = `Gravando vídeo (${durSec}s)...`;
+      recVid.start();
+      function recordStep(now) {
+        const p = (now - start) / (durSec * 1000);
+        drawVideoFrame(p);
+        if (p < 1) requestAnimationFrame(recordStep);
+        else recVid.stop();
+      }
+      requestAnimationFrame(recordStep);
+    };
 
+    document.getElementById('shareVidBtn').onclick = async () => {
+      if (!lastGeneratedVideoUrl) { vidStatusBox.textContent = 'Exporte o vídeo primeiro para compartilhar.'; return; }
       try {
-        const result = await RIA_AUTONOMOUS_ROUTER.ask({
-          preference: modelEl.value,
-          systemPrompt: SYSTEM_PROMPT,
-          conversation,
-          latestUserParts: userParts,
-          hasCurrentCode: Boolean(currentHtml),
-          onSwitchEngine: (engine) => {
-            aiUi.brainTag.textContent = engine.label;
-            activeBrainLabel.textContent = `Roteador · ${engine.label}`;
-          },
-          onChunk: (partialFull) => {
-            aiUi.content.textContent = stripCodeFromChat(partialFull, false);
-            if (partialFull.includes('\x60\x60\x60')) attachPlayCard(aiUi.wrap, 'loading');
-            const partialCode = extractHtmlBlock(partialFull);
-            if (partialCode) codeView.textContent = isContinuation ? incompleteCodeBuffer + '\n' + partialCode : partialCode;
-            chatScroll.scrollTop = chatScroll.scrollHeight;
-          }
-        });
-
-        const fullText = result.text;
-        const usedEngineLabel = result.engine.label;
-        const mergedText = isContinuation ? (incompleteCodeBuffer + '\n' + fullText.replace(/^\x60\x60\x60html/i, '')) : fullText;
-        conversation.push({ role: 'model', parts: [{ text: mergedText }], engineLabel: usedEngineLabel });
-
-        if (isHtmlTruncated(mergedText)) {
-          incompleteCodeBuffer = mergedText;
-          if (!isContinuation) {
-            isBusy = false;
-            const tail = incompleteCodeBuffer.slice(-260);
-            promptInput.value = `Continue exatamente de onde parou após:\n${tail}\nComplete até </html>.`;
-            await sendMessage(fromCall, true);
-            return;
-          }
-          aiUi.content.textContent = 'O código ficou longo e parou antes do fim. Toque em Continuar.';
-          attachPlayCard(aiUi.wrap, 'truncated');
-          return;
-        }
-
-        incompleteCodeBuffer = '';
-        const finalHtml = extractHtmlBlock(mergedText);
-        if (finalHtml) {
-          pushVersion(currentHtml);
-          currentHtml = finalHtml;
-          codeView.textContent = finalHtml;
-          loadIntoPreview(finalHtml);
-          const summary = stripCodeFromChat(mergedText, true);
-          aiUi.content.textContent = summary;
-          attachPlayCard(aiUi.wrap, 'ready');
-          await commitProjectUpdate(text, finalHtml);
-          if (fromCall) {
-            setOrbState('speaking', 'Respondendo', summary);
-            speakText(summary, true, () => {
-              turnLock = false;
-              if (callActive && !callMuted) startCallListening();
-            });
-          } else {
-            speakText(summary);
-            if (autoOpenToggle.checked && !isAutoHeal) openAppView(finalHtml);
-          }
-        } else {
-          aiUi.content.textContent = mergedText;
-          await commitProjectUpdate(text, '');
-          if (fromCall) {
-            const spoken = cleanTextForSpeech(mergedText);
-            setOrbState('speaking', 'Respondendo', spoken);
-            speakText(mergedText, true, () => {
-              turnLock = false;
-              if (callActive && !callMuted) startCallListening();
-            });
-          } else {
-            speakText(mergedText);
-          }
-        }
-      } catch {
-        const lower = text.toLowerCase();
-        const wantsCreation = /(crie|criar|faz|fazer|gera|gerar|jogo|game|site|página|pagina|corrida|nave|floresta|ilha|avião|aviao|3d|app)/.test(lower);
-        if (wantsCreation) {
-          const fb = getEmergencyFallbackBuild(lower);
-          pushVersion(currentHtml);
-          currentHtml = fb.html;
-          codeView.textContent = fb.html;
-          loadIntoPreview(fb.html);
-          aiUi.brainTag.textContent = 'Local 3D';
-          aiUi.content.textContent = fb.msg;
-          attachPlayCard(aiUi.wrap, 'ready');
-          conversation.push({ role: 'model', parts: [{ text: fb.msg + '\n\n\x60\x60\x60html\n' + fb.html + '\n\x60\x60\x60' }], engineLabel: 'Local 3D' });
-          await commitProjectUpdate(text, fb.html);
-          if (autoOpenToggle.checked) openAppView(fb.html);
-        } else {
-          const errMsg = 'A conexão oscilou agora. Tente enviar novamente.';
-          aiUi.content.textContent = errMsg;
-          conversation.pop();
-          if (fromCall) {
-            setOrbState('speaking', 'Aviso', errMsg);
-            speakText(errMsg, true, () => {
-              turnLock = false;
-              if (callActive && !callMuted) startCallListening();
-            });
-          }
-        }
-      } finally {
-        isBusy = false;
-        if (!fromCall) turnLock = false;
-        if (fromCall && callActive && !callMuted && !window.speechSynthesis?.speaking) {
-          turnLock = false;
-          scheduleNextCallListen(300);
-        }
-      }
-    }
-
-    sendBtn.onclick = () => sendMessage(false);
-    promptInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(false); } });
-
-    /* TEXTURE STUDIO */
-    const studioModal = document.getElementById('studioModal');
-    document.getElementById('closeStudioBtn').onclick = () => studioModal.classList.remove('open');
-    const albedoCanvas = document.getElementById('albedoCanvas');
-    const normalCanvas = document.getElementById('normalCanvas');
-    const roughnessCanvas = document.getElementById('roughnessCanvas');
-    const aCtx = albedoCanvas.getContext('2d', { willReadFrequently: true });
-    const nCtx = normalCanvas.getContext('2d', { willReadFrequently: true });
-    const rCtx = roughnessCanvas.getContext('2d', { willReadFrequently: true });
-    const sourceCanvas = document.createElement('canvas');
-    sourceCanvas.width = sourceCanvas.height = 512;
-    const sCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
-    const normalStrengthEl = document.getElementById('normalStrength');
-    const contrastStrengthEl = document.getElementById('contrastStrength');
-    const studioStatus = document.getElementById('studioStatus');
-
-    function attachCurrentMaps(labelText) {
-      const albedoUrl = albedoCanvas.toDataURL('image/jpeg', 0.85);
-      attachedTextures = { albedo: albedoUrl, normal: normalCanvas.toDataURL('image/jpeg', 0.82), roughness: roughnessCanvas.toDataURL('image/jpeg', 0.8) };
-      attachedThumb.src = albedoUrl;
-      attachedLabel.textContent = labelText;
-      attachedTexPill.style.display = 'inline-flex';
-      updateAttachedRow();
-      if (currentHtml) loadIntoPreview(currentHtml);
-    }
-
-    function hash2d(x, y) { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
-    function smoothNoise(x, y) {
-      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-      const ux = fx*fx*(3-2*fx), uy = fy*fy*(3-2*fy);
-      const a = hash2d(ix,iy), b = hash2d(ix+1,iy), c = hash2d(ix,iy+1), d = hash2d(ix+1,iy+1);
-      return a + (b-a)*ux + (c-a)*uy + (a-b-c+d)*ux*uy;
-    }
-    function fbm(x, y, oct = 4) {
-      let v = 0, amp = 0.5, freq = 1;
-      for (let i = 0; i < oct; i++) { v += amp * smoothNoise(x*freq, y*freq); freq *= 2; amp *= 0.5; }
-      return v;
-    }
-
-    function generateProceduralBase(type) {
-      const img = sCtx.createImageData(512, 512), d = img.data;
-      for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) {
-        const i = (y*512+x)*4, u = x/512, v = y/512; let r=128, g=128, b=128;
-        if (type==='stone'){ const row=Math.floor(v*6),bx=(u*4+(row%2)*0.5)%1,by=(v*6)%1,m=(bx<0.05||by<0.07)?0.35:1,c=(85+fbm(u*14,v*14,5)*95)*m; r=c*1.05;g=c*0.98;b=c*0.9; }
-        else if(type==='wood'){ const t=(Math.sin((u*18+fbm(u*6,v*2,4)*3.5)*Math.PI)*0.5+0.5)*0.7+fbm(u*40,v*6,3)*0.3; r=85+t*95;g=48+t*62;b=22+t*32; }
-        else if(type==='metal'){ const p=((u*2)%1<0.03||(v*2)%1<0.03)?0.45:1,c=(110+fbm(u*6,v*90,3)*75)*p; r=c*0.9;g=c*0.96;b=c*1.08; }
-        else if(type==='grass'){ const n1=fbm(u*16,v*16,5); r=38+n1*55;g=85+n1*95;b=26+n1*32; }
-        else if(type==='lava'){ const cr=Math.max(0,1-Math.abs(fbm(u*10,v*10,5)-0.5)*9),rk=fbm(u*25,v*25,3)*45; r=rk+cr*255;g=rk*0.8+Math.pow(cr,2)*165;b=rk*0.8+Math.pow(cr,4)*60; }
-        else if(type==='marble'){ const c=175+Math.abs(Math.sin((u*4+v*3+fbm(u*7,v*7,5)*2.5)*Math.PI))*72; r=c;g=c*0.98;b=c*1.02; }
-        d[i]=Math.min(255,Math.max(0,r));d[i+1]=Math.min(255,Math.max(0,g));d[i+2]=Math.min(255,Math.max(0,b));d[i+3]=255;
-      }
-      sCtx.putImageData(img, 0, 0);
-      processPBRMaps();
-    }
-
-    function processPBRMaps() {
-      const w=512, h=512, ns=parseFloat(normalStrengthEl.value), ct=parseFloat(contrastStrengthEl.value), src=sCtx.getImageData(0,0,w,h).data;
-      const alb=aCtx.createImageData(w,h), norm=nCtx.createImageData(w,h), rgh=rCtx.createImageData(w,h), lum=new Float32Array(w*h);
-      for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
-        const idx=(y*w+x)*4;
-        let r=Math.min(255,Math.max(0,(src[idx]-128)*ct+128)), g=Math.min(255,Math.max(0,(src[idx+1]-128)*ct+128)), b=Math.min(255,Math.max(0,(src[idx+2]-128)*ct+128));
-        alb.data[idx]=r; alb.data[idx+1]=g; alb.data[idx+2]=b; alb.data[idx+3]=255;
-        const l=(0.299*r+0.587*g+0.114*b)/255; lum[y*w+x]=l;
-        const rv=Math.min(255,Math.max(25,Math.round((1-l*0.65)*235))); rgh.data[idx]=rgh.data[idx+1]=rgh.data[idx+2]=rv; rgh.data[idx+3]=255;
-      }
-      const smp=(x,y)=>lum[((y+h)%h)*w+((x+w)%w)];
-      for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
-        const dx=(smp(x+1,y-1)+2*smp(x+1,y)+smp(x+1,y+1))-(smp(x-1,y-1)+2*smp(x-1,y)+smp(x-1,y+1));
-        const dy=(smp(x-1,y+1)+2*smp(x,y+1)+smp(x+1,y+1))-(smp(x-1,y-1)+2*smp(x,y-1)+smp(x+1,y-1));
-        const nx=-dx*ns, ny=-dy*ns, nz=1, len=Math.hypot(nx,ny,nz), idx=(y*w+x)*4;
-        norm.data[idx]=Math.round(((nx/len)*0.5+0.5)*255); norm.data[idx+1]=Math.round(((ny/len)*0.5+0.5)*255); norm.data[idx+2]=Math.round(((nz/len)*0.5+0.5)*255); norm.data[idx+3]=255;
-      }
-      aCtx.putImageData(alb,0,0); nCtx.putImageData(norm,0,0); rCtx.putImageData(rgh,0,0);
-      updatePBR3DPreview();
-    }
-
-    let pbrScene, pbrCamera, pbrRenderer, pbrMesh, pbrMat;
-    function initPBRPreview() {
-      const canvas = document.getElementById('pbr3dCanvas');
-      pbrRenderer = new THREE.WebGLRenderer({ canvas, antialias: true }); pbrRenderer.setSize(240, 210, false);
-      pbrRenderer.toneMapping = THREE.ACESFilmicToneMapping; pbrRenderer.outputColorSpace = THREE.SRGBColorSpace;
-      pbrScene = new THREE.Scene(); pbrScene.environment = new THREE.PMREMGenerator(pbrRenderer).fromScene(new RoomEnvironment(), 0.04).texture;
-      pbrCamera = new THREE.PerspectiveCamera(42, 240/210, 0.1, 50); pbrCamera.position.set(0, 0.5, 3); pbrCamera.lookAt(0,0,0);
-      const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(3,4,3); pbrScene.add(l);
-      pbrMat = new THREE.MeshStandardMaterial({ metalness: 0.25, roughness: 0.7, normalScale: new THREE.Vector2(1.4, 1.4) });
-      pbrMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), pbrMat); pbrScene.add(pbrMesh);
-      (function anim() { requestAnimationFrame(anim); if (studioModal.classList.contains('open')) { pbrMesh.rotation.y += 0.01; pbrRenderer.render(pbrScene, pbrCamera); } })();
-    }
-
-    function updatePBR3DPreview() {
-      if (!pbrMat) return;
-      const makeT = (c, col) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2,2); if (col) t.colorSpace = THREE.SRGBColorSpace; return t; };
-      pbrMat.map = makeT(albedoCanvas, true); pbrMat.normalMap = makeT(normalCanvas, false); pbrMat.roughnessMap = makeT(roughnessCanvas, false); pbrMat.needsUpdate = true;
-    }
-
-    document.getElementById('shapeSphereBtn').onclick = () => { pbrMesh.geometry.dispose(); pbrMesh.geometry = new THREE.SphereGeometry(1, 48, 48); };
-    document.getElementById('shapeCubeBtn').onclick = () => { pbrMesh.geometry.dispose(); pbrMesh.geometry = new THREE.BoxGeometry(1.4, 1.4, 1.4); };
-    document.getElementById('genAiImgBtn').onclick = () => {
-      const p = document.getElementById('imgPrompt').value.trim(); if (!p) return;
-      studioStatus.textContent = 'Gerando textura...';
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => { sCtx.drawImage(img, 0, 0, 512, 512); processPBRMaps(); studioStatus.textContent = 'Textura pronta.'; };
-      img.onerror = () => { studioStatus.textContent = 'Use um preset ou foto local.'; };
-      img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(p + ', seamless texture, 4k')}?width=512&height=512&model=flux&nologo=true&seed=${Math.floor(Math.random()*99999)}`;
+        const res = await fetch(lastGeneratedVideoUrl);
+        const blob = await res.blob();
+        const file = new File([blob], 'video-ria.webm', { type: blob.type || 'video/webm' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: 'Vídeo R.iA', files: [file] });
+      } catch {}
     };
-    document.querySelectorAll('.proc-btn').forEach(b => b.onclick = () => generateProceduralBase(b.dataset.type));
-    normalStrengthEl.oninput = processPBRMaps;
-    contrastStrengthEl.oninput = processPBRMaps;
-    document.getElementById('attachTexBtn').onclick = () => { attachCurrentMaps('Textura 3D'); studioModal.classList.remove('open'); };
-    document.getElementById('detachTexBtn').onclick = () => { attachedTextures = null; attachedTexPill.style.display = 'none'; updateAttachedRow(); };
 
-    initPBRPreview();
-    generateProceduralBase('stone');
+    /* WEB EXPLORER */
+    const webModal = document.getElementById('webModal');
+    const webUrlInput = document.getElementById('webUrlInput');
+    const webFrame = document.getElementById('webFrame');
+
+    function openWebExplorer() { webModal.classList.add('open'); }
+    document.getElementById('openWebSideBtn').onclick = () => { closeSidebar(); openWebExplorer(); };
+    document.getElementById('topWebBtn').onclick = openWebExplorer;
+    document.getElementById('closeWebBtn').onclick = () => webModal.classList.remove('open');
+
+    function normalizeUrl(raw) {
+      const t = (raw || '').trim();
+      if (!t) return '';
+      if (/^https?:\/\//i.test(t)) return t;
+      if (t.includes('.') && !t.includes(' ')) return 'https://' + t;
+      return 'https://duckduckgo.com/?q=' + encodeURIComponent(t);
+    }
+
+    document.getElementById('webGoBtn').onclick = () => {
+      const u = normalizeUrl(webUrlInput.value);
+      if (u) webFrame.src = u;
+    };
+    document.getElementById('webExternalBtn').onclick = () => {
+      const u = normalizeUrl(webUrlInput.value);
+      if (u) window.open(u, '_blank', 'noopener,noreferrer');
+    };
+    document.getElementById('webAskAiBtn').onclick = () => {
+      const q = webUrlInput.value.trim();
+      webModal.classList.remove('open');
+      if (q) { promptInput.value = 'Pesquisa e me dê um resumo objetivo sobre: ' + q; sendMessage(); }
+    };
+
+    renderHistory();
   </script>
 </body>
 </html>
